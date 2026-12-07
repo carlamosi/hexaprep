@@ -149,3 +149,37 @@ describe("pregunta escrita: hueco dentro de la palabra", () => {
     expect(client.answer).toHaveBeenCalledWith(expect.objectContaining({ respuestas: ["a"] }));
   });
 });
+
+describe("pregunta escrita: Troba l'error", () => {
+  const QE: Question = { ...Q, campos: ["Error", "Correcció"], enunciado: "Troba l'error i corregeix-lo: «La nena va mostrar una somriure tímid.»" };
+  function setupE() {
+    const OK: AnswerResult = { ...KO, correcta: true, campos: [{ etiqueta: "Error", correcto: true, esperado: ["una"], nota: null }, { etiqueta: "Correcció", correcto: true, esperado: ["un"], nota: null }] };
+    const client = { nextQuestion: vi.fn().mockResolvedValueOnce(QE).mockResolvedValue(null), answer: vi.fn().mockResolvedValue(OK), reportQuestion: vi.fn() } satisfies PracticeClient;
+    render(<Practice sesionId="s1" client={client} />);
+    return { client, user: userEvent.setup() };
+  }
+
+  it("la_frase_sale_en_palabras_tocables_y_el_titulo_no_la_repite", async () => {
+    setupE();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/^Troba l'error i corregeix-lo$/);
+    expect(screen.getByRole("button", { name: "mostrar" })).toBeInTheDocument();
+  });
+
+  it("tocar_una_palabra_rellena_el_hueco_Error_y_se_envia", async () => {
+    const { client, user } = setupE();
+    await user.click(await screen.findByRole("button", { name: "una" }));
+    expect(screen.getByLabelText("Error")).toHaveValue("una");
+    await user.type(screen.getByLabelText("Correcció"), "un");
+    await user.click(screen.getByRole("button", { name: "Comprobar" }));
+    expect(client.answer).toHaveBeenCalledWith(expect.objectContaining({ respuestas: ["una", "un"] }));
+  });
+
+  it("tocar_dos_palabras_seguidas_las_junta_y_tocar_la_misma_deselecciona", async () => {
+    const { user } = setupE();
+    await user.click(await screen.findByRole("button", { name: "mostrar" }));
+    await user.click(screen.getByRole("button", { name: "una" }));
+    expect(screen.getByLabelText("Error")).toHaveValue("mostrar una");
+    await user.click(screen.getByRole("button", { name: "una" }));
+    expect(screen.getByLabelText("Error")).toHaveValue("mostrar");
+  });
+});

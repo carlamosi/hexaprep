@@ -8,6 +8,13 @@ export interface Palabra { antes: string; despues: string }
 // shortcut: el hueco se detecta en el enunciado («pàgin_s»); si hace falta más de un hueco por palabra, pasar a un campo propio en el banco.
 const HUECO = /^(.+?):\s*«([^«»_]*)_([^«»_]*)»\.?$/;
 
+const ERROR_FRASE = /^Troba l'error i corregeix-lo:\s*«(.+?)»\.?$/;
+/** «Troba l'error»: las palabras de la frase para tocarlas, o null si el enunciado no es de ese tipo. */
+export function fraseConError(enunciado: string): string[] | null {
+  const m = ERROR_FRASE.exec(enunciado);
+  return m ? m[1].split(/\s+/).filter(Boolean) : null;
+}
+
 /** Enunciado con la palabra entre « » y un solo «_»: título y trozos de palabra a cada lado del hueco, o null. */
 export function huecoEnPalabra(enunciado: string): (Palabra & { titulo: string }) | null {
   const m = HUECO.exec(enunciado.trim());
@@ -42,6 +49,8 @@ interface Props {
   etiquetas: string[];
   /** Un solo hueco dentro de una palabra: el campo se escribe entre sus dos trozos. */
   palabra?: Palabra | null;
+  /** «Troba l'error»: palabras de la frase; tocarlas rellena el primer hueco. */
+  frase?: string[] | null;
   disabled: boolean;
   resultado: AnswerResult["campos"];
   onSubmit: (valores: string[], stats: Record<string, number>) => void;
@@ -54,7 +63,7 @@ interface Props {
 }
 
 /** Una caja por hueco (gerundi, participi...) . Enter pasa al hueco siguiente y envía en el último. */
-export function Escrita({ etiquetas, palabra, disabled, resultado, onSubmit, onCopiaLista, onCopia, onSeguir }: Props) {
+export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubmit, onCopiaLista, onCopia, onSeguir }: Props) {
   const [valores, setValores] = useState<string[]>(() => etiquetas.map(() => ""));
   const cajas = useRef<(HTMLInputElement | null)[]>([]);
   const [copias, setCopias] = useState<string[]>(() => etiquetas.map(() => ""));
@@ -73,6 +82,17 @@ export function Escrita({ etiquetas, palabra, disabled, resultado, onSubmit, onC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lista, falladas.length > 0]);
 
+  const [sel, setSel] = useState<[number, number] | null>(null);
+  function tocar(i: number) {
+    let n: [number, number] | null = [i, i];
+    if (sel && sel[0] === i && sel[1] === i) n = null;
+    else if (sel && sel[1] > sel[0] && i === sel[1]) n = [sel[0], i - 1];
+    else if (sel && sel[1] > sel[0] && i === sel[0]) n = [i + 1, sel[1]];
+    else if (sel && i === sel[1] + 1 && i - sel[0] < 3) n = [sel[0], i];
+    else if (sel && i === sel[0] - 1 && sel[1] - i < 3) n = [i, sel[1]];
+    setSel(n);
+    poner(0, n && frase ? frase.slice(n[0], n[1] + 1).join(" ").replace(/[.,;:!?]+$/, "") : "");
+  }
   function poner(i: number, v: string) {
     setValores((vs) => vs.map((x, j) => (j === i ? v : x)));
   }
@@ -88,6 +108,14 @@ export function Escrita({ etiquetas, palabra, disabled, resultado, onSubmit, onC
         onSubmit(valores.map((v) => v.trim()), { n_teclas: k.n, n_borrados: k.borrados, t_escritura: k.t0 === null ? 0 : Math.round(performance.now() - k.t0) / 1000 });
       }}
     >
+      {frase && (
+        <div className="pq-frase" role="group" aria-label={t("practica.tocaIncorrecta")}>
+          <p className="w-full text-[13px] text-[var(--ink-3)]">{t("practica.tocaIncorrecta")}</p>
+          {frase.map((w, i) => (
+            <button key={i} type="button" disabled={disabled} aria-pressed={!!sel && i >= sel[0] && i <= sel[1]} onClick={() => tocar(i)} className="pq-pal">{w}</button>
+          ))}
+        </div>
+      )}
       {etiquetas.map((et, i) => {
         const r = resultado?.[i];
         if (palabra) {
