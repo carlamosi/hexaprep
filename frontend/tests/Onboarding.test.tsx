@@ -29,4 +29,15 @@ describe("guía de bienvenida", () => {
     act(() => { window.dispatchEvent(new Event(ABRIR_GUIA)); });
     expect(screen.getByText("1 de 3")).toBeInTheDocument();
   });
+
+  it("recorta_la_pantalla_alrededor_del_elemento_real_de_cada_paso", async () => {
+    document.body.innerHTML = '<button class="fila-tira">fila</button>';
+    const fila = document.querySelector(".fila-tira") as HTMLElement;
+    fila.getBoundingClientRect = () => ({ left: 20, top: 100, width: 300, height: 60, right: 320, bottom: 160, x: 20, y: 100, toJSON() {} }) as DOMRect;
+    render(<Onboarding />);
+    const hueco = await screen.findByTestId("guia-hueco");
+    expect(hueco).toHaveStyle({ left: "14px", top: "94px", width: "312px", height: "72px" });
+    expect(screen.getByText("Una tira por subtema")).toBeInTheDocument();
+    document.body.innerHTML = "";
+  });
 });
