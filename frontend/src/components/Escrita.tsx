@@ -3,24 +3,36 @@ import type { AnswerResult } from "../api";
 import { compararLetras, masCercana, mismaForma, type Segmento } from "../diff";
 import { t } from "../i18n";
 
+export interface Palabra { antes: string; despues: string }
+
+// shortcut: el hueco se detecta en el enunciado («pàgin_s»); si hace falta más de un hueco por palabra, pasar a un campo propio en el banco.
+const HUECO = /^(.+?):\s*«([^«»_]*)_([^«»_]*)»\.?$/;
+
+/** Enunciado con la palabra entre « » y un solo «_»: título y trozos de palabra a cada lado del hueco, o null. */
+export function huecoEnPalabra(enunciado: string): (Palabra & { titulo: string }) | null {
+  const m = HUECO.exec(enunciado.trim());
+  return m ? { titulo: m[1], antes: m[2], despues: m[3] } : null;
+}
+
 function Letras({ segs, malo }: { segs: Segmento[]; malo: string }) {
   return <>{segs.map((s, k) => (s.ok ? <span key={k}>{s.texto}</span> : <mark key={k} className={`rounded-sm bg-transparent font-bold ${malo}`}>{s.texto}</mark>))}</>;
 }
 
 /** «Escribiste X, lo correcto es Y» con las letras que difieren marcadas. */
-function Diferencia({ escrito, esperado }: { escrito: string; esperado: string[] }) {
+function Diferencia({ escrito, esperado, palabra }: { escrito: string; esperado: string[]; palabra?: Palabra }) {
   const forma = masCercana(escrito, esperado);
   if (!forma || !escrito.trim()) return null;
   const d = compararLetras(escrito, forma);
+  const a = palabra?.antes ?? "", z = palabra?.despues ?? "";
   return (
-    <div role="group" aria-label={`Escribiste ${escrito.trim()}, lo correcto es ${forma}`} className="flex w-full flex-col gap-3">
+    <div role="group" aria-label={`Escribiste ${a}${escrito.trim()}${z}, lo correcto es ${a}${forma}${z}`} className="flex w-full flex-col gap-3">
       <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ko)] bg-[var(--ko-soft)] px-4 py-5">
         <span className="text-xs font-semibold tracking-[.1em] text-[var(--ink-3)] uppercase">{t("practica.hasEscrito")}</span>
-        <span className="text-4xl font-medium tracking-[.03em]"><Letras segs={d.tu} malo="text-[var(--ko)] underline decoration-wavy underline-offset-[6px]" /></span>
+        <span className="text-4xl font-medium tracking-[.03em]">{a}<Letras segs={d.tu} malo="text-[var(--ko)] underline decoration-wavy underline-offset-[6px]" />{z}</span>
       </div>
       <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ok)] bg-[var(--ok-soft)] px-4 py-5">
         <span className="text-xs font-semibold tracking-[.1em] text-[var(--ok)] uppercase">{t("practica.correcte")}</span>
-        <span className="text-4xl font-medium tracking-[.03em]"><Letras segs={d.correcto} malo="text-[var(--ok)] font-semibold underline underline-offset-[6px]" /></span>
+        <span className="text-4xl font-medium tracking-[.03em]">{a}<Letras segs={d.correcto} malo="text-[var(--ok)] font-semibold underline underline-offset-[6px]" />{z}</span>
       </div>
     </div>
   );
@@ -28,6 +40,8 @@ function Diferencia({ escrito, esperado }: { escrito: string; esperado: string[]
 
 interface Props {
   etiquetas: string[];
+  /** Un solo hueco dentro de una palabra: el campo se escribe entre sus dos trozos. */
+  palabra?: Palabra | null;
   disabled: boolean;
   resultado: AnswerResult["campos"];
   onSubmit: (valores: string[], stats: Record<string, number>) => void;
@@ -40,7 +54,7 @@ interface Props {
 }
 
 /** Una caja por hueco (gerundi, participi...) . Enter pasa al hueco siguiente y envía en el último. */
-export function Escrita({ etiquetas, disabled, resultado, onSubmit, onCopiaLista, onCopia, onSeguir }: Props) {
+export function Escrita({ etiquetas, palabra, disabled, resultado, onSubmit, onCopiaLista, onCopia, onSeguir }: Props) {
   const [valores, setValores] = useState<string[]>(() => etiquetas.map(() => ""));
   const cajas = useRef<(HTMLInputElement | null)[]>([]);
   const [copias, setCopias] = useState<string[]>(() => etiquetas.map(() => ""));
@@ -76,6 +90,54 @@ export function Escrita({ etiquetas, disabled, resultado, onSubmit, onCopiaLista
     >
       {etiquetas.map((et, i) => {
         const r = resultado?.[i];
+        if (palabra) {
+          const grande = (palabra.antes + palabra.despues).length <= 6;
+          const campoClase = `pq-hueco ${grande ? "pq-hueco-g" : ""}`;
+          return (
+            <div key={i} className="space-y-4">
+              {(!r || r.correcto) && (
+                <div className="flex flex-col items-center gap-3 rounded-[16px] border border-[var(--rule)] bg-[var(--card)] px-4 py-8">
+                  <div className={`pq-palabra ${grande ? "pq-palabra-g" : ""}`}>
+                    <span>{palabra.antes}</span>
+                    <label htmlFor={`escrita-${i}`} className="sr-only">{et || t("practica.tuRespuesta")}</label>
+                    <input
+                      id={`escrita-${i}`} ref={(el) => { cajas.current[i] = el; }} autoFocus={i === 0} autoComplete="off" autoCorrect="off" autoCapitalize="none"
+                      spellCheck={false} lang="ca" value={valores[i]} disabled={disabled} size={Math.max(2, valores[i].length)}
+                      onChange={(e) => poner(i, e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete") {
+                          teclas.current.t0 ??= performance.now();
+                          teclas.current.n += 1;
+                          if (e.key === "Backspace" || e.key === "Delete") teclas.current.borrados += 1;
+                        }
+                        if (e.key === "Enter" && i < etiquetas.length - 1) { e.preventDefault(); cajas.current[i + 1]?.focus(); }
+                      }}
+                      className={`${campoClase} ${r?.correcto ? "pq-hueco-ok" : ""}`}
+                    />
+                    <span>{palabra.despues}</span>
+                  </div>
+                  {!r && <p className="text-center text-[13px] text-[var(--ink-3)]">{t("practica.escribeEnHueco")}</p>}
+                </div>
+              )}
+              {r && !r.correcto && <Diferencia escrito={valores[i]} esperado={r.esperado} palabra={palabra} />}
+              {r && !r.correcto && (
+                <div className="flex flex-col items-center gap-1.5">
+                  <label htmlFor={`copia-${i}`} className="text-[13px] font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{t("practica.escribelaBien")}</label>
+                  <div className="pq-palabra">
+                    <span>{palabra.antes}</span>
+                    <input
+                      id={`copia-${i}`} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} lang="ca"
+                      value={copias[i]} size={Math.max(2, copias[i].length)} disabled={omitida || mismaForma(copias[i], r.esperado)}
+                      onChange={(e) => setCopias((cs) => cs.map((c, j) => (j === i ? e.target.value : c)))}
+                      className={`pq-hueco ${mismaForma(copias[i], r.esperado) ? "pq-hueco-ok" : ""}`}
+                    />
+                    <span>{palabra.despues}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        }
         return (
           <div key={i} className="flex flex-wrap items-center gap-3">
             <label htmlFor={`escrita-${i}`} className="w-24 text-sm font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{et || t("practica.tuRespuesta")}</label>
@@ -94,7 +156,7 @@ export function Escrita({ etiquetas, disabled, resultado, onSubmit, onCopiaLista
                 r ? (r.correcto ? "border-[var(--ok)] bg-[var(--ok-soft)]" : "border-[var(--ko)] bg-[var(--ko-soft)]") : "border-[var(--rule-2)]"
               }`}
             />
-            {r && !r.correcto && <Diferencia escrito={valores[i]} esperado={r.esperado} />}
+            {r && !r.correcto && <Diferencia escrito={valores[i]} esperado={r.esperado} palabra={palabra ?? undefined} />}
             {r && !r.correcto && (
               <div className="flex w-full flex-wrap items-center gap-3 sm:pl-[108px]">
                 <label htmlFor={`copia-${i}`} className="sr-only">{t("practica.escribelaBien")}</label>

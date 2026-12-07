@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type AnswerResult, type Letra, type Question } from "../api";
 import { t, tn } from "../i18n";
 import { Clasificar, columnasDe } from "./Clasificar";
-import { Escrita } from "./Escrita";
+import { Escrita, huecoEnPalabra } from "./Escrita";
 import { Explanation } from "./Explanation";
 import { RichText } from "./RichText";
 import { ErrorCarga } from "./ErrorCarga";
@@ -410,6 +410,7 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
   if (question === null) return null;
 
   const hecho = result !== null;
+  const hueco = question.tipo === "escrita" && question.campos?.length === 1 && !columnasDe(question.enunciado) ? huecoEnPalabra(question.enunciado) : null;
   const hex = (d: string) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
   return (
@@ -471,7 +472,7 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
 
           <h1 className="pq-q">
             {question.apartado && <span className="text-[var(--lila-ink)]">{question.apartado})</span>}{" "}
-            <RichText text={question.enunciado} />
+            <RichText text={hueco ? hueco.titulo : question.enunciado} />
           </h1>
 
           {question.imagen && (
@@ -492,7 +493,7 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
             {question.tipo === "escrita" && columnasDe(question.enunciado) ? (
               <Clasificar key={question.pregunta_id} palabras={question.campos ?? []} columnas={columnasDe(question.enunciado)!} disabled={chosen !== null} resultado={result?.campos} onSubmit={(v, st) => void submitEscrita(v, st)} onCopiaLista={setCopiado} />
             ) : question.tipo === "escrita" ? (
-              <Escrita key={question.pregunta_id} etiquetas={question.campos ?? [""]} disabled={chosen !== null} resultado={result?.campos} onSubmit={(v, st) => void submitEscrita(v, st)} onCopiaLista={setCopiado} onSeguir={() => void load()} onCopia={(d) => senal("copia", question.pregunta_id, d)} />
+              <Escrita key={question.pregunta_id} etiquetas={question.campos ?? [""]} palabra={hueco} disabled={chosen !== null} resultado={result?.campos} onSubmit={(v, st) => void submitEscrita(v, st)} onCopiaLista={setCopiado} onSeguir={() => void load()} onCopia={(d) => senal("copia", question.pregunta_id, d)} />
             ) : question.tipo === "problema" ? (
               <form
                 className="flex flex-wrap items-center gap-3"

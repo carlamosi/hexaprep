@@ -118,3 +118,34 @@ describe("pregunta escrita: corrección activa", () => {
     expect(await screen.findByText(/Repaso: la fallaste hace un momento/)).toBeInTheDocument();
   });
 });
+
+describe("pregunta escrita: hueco dentro de la palabra", () => {
+  const QH: Question = { ...Q, campos: ["Vocal"], enunciado: "Escriu la vocal que falta: «pàgin_s»." };
+  const KOH: AnswerResult = {
+    correcta: false, opcion_correcta: "a", trampa: null, explicacion: "Explicació", trampas: {}, fuente_id: "f1",
+    fuente_pagina: 6, fuente_cara: 10, percent: 10,
+    campos: [{ etiqueta: "Vocal", correcto: false, esperado: ["e"], nota: "La penúltima lletra àtona és sempre una e." }],
+  };
+  function setupH() {
+    const client = { nextQuestion: vi.fn().mockResolvedValueOnce(QH).mockResolvedValue(null), answer: vi.fn().mockResolvedValue(KOH), reportQuestion: vi.fn() } satisfies PracticeClient;
+    render(<Practice sesionId="s1" client={client} />);
+    return { client, user: userEvent.setup() };
+  }
+
+  it("el_titulo_no_repite_la_palabra_y_el_campo_va_dentro_de_ella", async () => {
+    setupH();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(/^Escriu la vocal que falta$/);
+    const campo = screen.getByLabelText("Vocal");
+    expect(campo.parentElement).toHaveTextContent("pàgin");
+    expect(campo.parentElement).toHaveTextContent("s");
+  });
+
+  it("al_fallar_muestra_la_palabra_entera_escrita_y_la_correcta", async () => {
+    const { client, user } = setupH();
+    await user.type(await screen.findByLabelText("Vocal"), "a");
+    await user.click(screen.getByRole("button", { name: "Comprobar" }));
+    const dif = await screen.findByLabelText(/Escribiste pàginas, lo correcto es pàgines/);
+    expect(dif).toBeInTheDocument();
+    expect(client.answer).toHaveBeenCalledWith(expect.objectContaining({ respuestas: ["a"] }));
+  });
+});

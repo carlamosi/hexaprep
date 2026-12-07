@@ -62,9 +62,7 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
   }
   function fichas(col: string | null) {
     return palabras.map((p, i) => ({ p, i })).filter(({ i }) => lugar[i] === col).map(({ p, i }) => {
-      const r = resultado?.[i];
-      const estado = r ? (r.correcto ? "border-[var(--ok)] bg-[var(--ok-soft)]" : "border-[var(--ko)] bg-[var(--ko-soft)]")
-        : sel === i ? "border-[var(--lila)] bg-[var(--lila-soft,transparent)] ring-2 ring-[var(--lila)]" : "border-[var(--rule-2)] bg-[var(--paper,transparent)]";
+      const estado = sel === i ? "border-[var(--lila)] bg-[var(--lila-soft,transparent)] ring-2 ring-[var(--lila)]" : "border-[var(--rule-2)] bg-[var(--paper,transparent)]";
       return (
         <div key={i} className="flex flex-col items-start gap-1">
           <button
@@ -73,10 +71,45 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
             onClick={() => { if (movido.current) { movido.current = false; return; } setSel(sel === i ? null : i); }}
             className={`min-h-11 cursor-grab touch-none select-none rounded-[11px] border px-4 text-lg transition-colors duration-150 active:cursor-grabbing ${fantasma?.i === i ? "opacity-40" : ""} ${estado}`}
           >{p}</button>
-          {r && !r.correcto && <p data-fallo className="text-sm text-[var(--ko)]">{p} → {r.esperado[0]}. {t("practica.loPusisteEn")} {col}</p>}
         </div>
       );
     });
+  }
+
+  if (resultado) {
+    const bien = resultado.filter((r) => r.correcto).length;
+    const hexa = "[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]";
+    return (
+      <div className="mt-5 space-y-4">
+        <p className="text-lg font-medium">{`${bien} de ${palabras.length} ${t("practica.bienColocadas")}`}</p>
+        <div className="space-y-2">
+          {columnas.map((col, n) => (
+            <div key={col} className="flex items-center gap-3 rounded-[16px] border-[1.5px] border-[var(--rule-2)] bg-[var(--card)] px-3.5 py-2">
+              <span aria-hidden="true" className={`inline-flex h-[38px] w-[34px] flex-none items-center justify-center bg-[var(--lila-tint)] text-sm font-semibold text-[var(--lila-ink)] ${hexa}`}>{n + 1}</span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <strong className="text-sm font-semibold">{col}</strong>
+                <div className="flex flex-wrap gap-1.5">
+                  {palabras.map((p, i) => ({ p, i })).filter(({ i }) => lugar[i] === col).map(({ p, i }) => {
+                    const ok = resultado[i]?.correcto;
+                    return <span key={i} className={`rounded-[14px] border-[1.5px] px-3 py-1 text-[15px] ${ok ? "border-[var(--ok)] bg-[var(--ok-soft)] text-[var(--ok)]" : "border-[var(--ko)] bg-[var(--ko-soft)] text-[var(--ko)]"}`}>{`${p} ${ok ? "✓" : "✗"}`}</span>;
+                  })}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {palabras.map((p, i) => ({ p, i, r: resultado[i] })).filter(({ r }) => r && !r.correcto).map(({ p, i, r }) => (
+          <div key={i} className="space-y-2 rounded-[16px] border-[1.5px] border-[var(--ko)] bg-[var(--card)] px-3.5 py-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <strong className="text-[22px] font-semibold">{p}</strong>
+              <span className="text-[13px] text-[var(--ko)]">{t("practica.loPusisteEn")} {lugar[i]}</span>
+            </div>
+            <p data-fallo className="inline-block rounded-[14px] border-[1.5px] border-[var(--ok)] bg-[var(--ok-soft)] px-3 py-1 text-sm font-semibold text-[var(--ok)]">{p} → {r.esperado[0]}</p>
+            {r.nota && <p className="text-sm leading-[1.45]">{r.nota}</p>}
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (

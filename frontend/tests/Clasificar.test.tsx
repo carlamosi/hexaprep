@@ -36,6 +36,18 @@ describe("Clasificar", () => {
     expect(screen.getByText(/hiat/, { selector: "[data-fallo]" })).toBeInTheDocument();
   });
 
+  it("fallado_resume_aciertos_agrupa_por_columna_con_marcas_y_explica_cada_fallo", () => {
+    render(<Clasificar palabras={["quadre", "dia"]} columnas={COLS} disabled resultado={[
+      { etiqueta: "quadre", correcto: true, esperado: ["creixent"], nota: null },
+      { etiqueta: "dia", correcto: false, esperado: ["hiat"], nota: "La i tònica trenca la unió." }]} onSubmit={vi.fn()} initial={["creixent", "creixent"]} />);
+    expect(screen.getByText("1 de 2 bien colocadas")).toBeInTheDocument();
+    expect(screen.getByText("quadre ✓")).toBeInTheDocument();
+    expect(screen.getByText("dia ✗")).toBeInTheDocument();
+    expect(screen.getByText("La i tònica trenca la unió.")).toBeInTheDocument();
+    expect(screen.getByText(/Ho vas posar a creixent|Lo pusiste en: creixent/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /columna/i })).toBeNull();
+  });
+
   it("arrastrar_con_el_puntero_una_palabra_a_una_columna_la_coloca", async () => {
     const onSubmit = vi.fn();
     render(<Clasificar palabras={["quadre"]} columnas={COLS} disabled={false} resultado={undefined} onSubmit={onSubmit} />);
