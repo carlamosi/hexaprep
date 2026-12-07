@@ -31,15 +31,16 @@ function Diferencia({ escrito, esperado, palabra }: { escrito: string; esperado:
   if (!forma || !escrito.trim()) return null;
   const d = compararLetras(escrito, forma);
   const a = palabra?.antes ?? "", z = palabra?.despues ?? "";
+  const larga = (a + forma + z).length > 16;
   return (
     <div role="group" aria-label={`Escribiste ${a}${escrito.trim()}${z}, lo correcto es ${a}${forma}${z}`} className="flex w-full flex-col gap-3">
-      <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ko)] bg-[var(--ko-soft)] px-4 py-5">
+      <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ko)] bg-[var(--ko-soft)] px-4 py-3">
         <span className="text-xs font-semibold tracking-[.1em] text-[var(--ink-3)] uppercase">{t("practica.hasEscrito")}</span>
-        <span className="text-4xl font-medium tracking-[.03em]">{a}<Letras segs={d.tu} malo="text-[var(--ko)] underline decoration-wavy underline-offset-[6px]" />{z}</span>
+        <span className={`${larga ? "text-xl" : "text-3xl"} text-center font-medium tracking-[.03em]`}>{a}<Letras segs={d.tu} malo="text-[var(--ko)] underline decoration-wavy underline-offset-[6px]" />{z}</span>
       </div>
-      <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ok)] bg-[var(--ok-soft)] px-4 py-5">
+      <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ok)] bg-[var(--ok-soft)] px-4 py-3">
         <span className="text-xs font-semibold tracking-[.1em] text-[var(--ok)] uppercase">{t("practica.correcte")}</span>
-        <span className="text-4xl font-medium tracking-[.03em]">{a}<Letras segs={d.correcto} malo="text-[var(--ok)] font-semibold underline underline-offset-[6px]" />{z}</span>
+        <span className={`${larga ? "text-xl" : "text-3xl"} text-center font-medium tracking-[.03em]`}>{a}<Letras segs={d.correcto} malo="text-[var(--ok)] font-semibold underline underline-offset-[6px]" />{z}</span>
       </div>
     </div>
   );
@@ -75,6 +76,21 @@ export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubm
   // señales de duda al escribir: teclas, borrados y tiempo desde la primera tecla hasta enviar
   const teclas = useRef({ n: 0, borrados: 0, t0: null as number | null });
   const copiaDesde = useRef<number | null>(null);
+  // al fallar, la palabra mal escrita, la correcta y el campo de copia suben bajo la cabecera: la hoja inferior fija ocupa el resto
+  const primera = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (falladas.length === 0) return;
+    primera.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+    const ajustar = () => { // tras subir, si la hoja fija tapa el campo de copia, se sube lo justo para dejarlo a la vista
+      const campo = document.getElementById(`copia-${falladas[0]}`), hoja = document.querySelector(".pq-sheet");
+      if (!campo || !hoja || getComputedStyle(hoja).position !== "fixed") return;
+      const falta = campo.getBoundingClientRect().bottom + 16 - hoja.getBoundingClientRect().top;
+      if (falta > 0) window.scrollBy?.({ top: falta });
+    };
+    const ids = [450, 1000].map((ms) => window.setTimeout(ajustar, ms)); // la hoja entra con animación: se mide dos veces
+    return () => ids.forEach((id) => window.clearTimeout(id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [falladas.length > 0]);
   useEffect(() => {
     if (falladas.length === 0) return;
     if (copiaDesde.current === null) copiaDesde.current = performance.now();
@@ -123,7 +139,7 @@ export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubm
           const grande = (palabra.antes + palabra.despues).length <= 6;
           const campoClase = `pq-hueco ${grande ? "pq-hueco-g" : ""}`;
           return (
-            <div key={i} className="space-y-4">
+            <div key={i} ref={r && !r.correcto && i === falladas[0] ? primera : undefined} className="scroll-mt-[76px] space-y-4">
               {(!r || r.correcto) && (
                 <div className="flex flex-col items-center gap-3 rounded-[16px] border border-[var(--rule)] bg-[var(--card)] px-4 py-8">
                   <div className={`pq-palabra ${grande ? "pq-palabra-g" : ""}`}>
@@ -168,11 +184,11 @@ export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubm
           );
         }
         return (
-          <div key={i} className="flex flex-col gap-2">
-            <label htmlFor={`escrita-${i}`} className="text-[13px] font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{et || t("practica.tuRespuesta")}</label>
+          <div key={i} ref={r && !r.correcto && i === falladas[0] ? primera : undefined} className="flex scroll-mt-[76px] flex-col gap-2">
+            <label htmlFor={`escrita-${i}`} hidden={!!r && !r.correcto} className="text-[13px] font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{et || t("practica.tuRespuesta")}</label>
             <input
               id={`escrita-${i}`} ref={(el) => { cajas.current[i] = el; }} autoFocus={i === 0} autoComplete="off" autoCorrect="off" autoCapitalize="none"
-              spellCheck={false} lang="ca" value={valores[i]} disabled={disabled}
+              spellCheck={false} lang="ca" value={valores[i]} disabled={disabled} hidden={!!r && !r.correcto}
               onChange={(e) => poner(i, e.target.value)}
               onKeyDown={(e) => {
                 if (e.key.length === 1 || e.key === "Backspace" || e.key === "Delete") {

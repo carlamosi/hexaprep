@@ -63,6 +63,12 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [reported, setReported] = useState<string | false>(false); // texto de cierre tras reportar u ocultar
   const [menu, setMenu] = useState(false); // popover de reporte (⋯)
+  useEffect(() => { // tocar fuera del menú lo cierra (en móvil no hay Escape)
+    if (!menu) return;
+    const fuera = (e: PointerEvent) => { if (!(e.target as Element).closest(".pq-menu, .pq-dots")) setMenu(false); };
+    document.addEventListener("pointerdown", fuera);
+    return () => document.removeEventListener("pointerdown", fuera);
+  }, [menu]);
   const [aviso, setAviso] = useState<string | null>(null);
   const [errorReporte, setErrorReporte] = useState(false);
   const [valiaEnviada, setValiaEnviada] = useState(false);
@@ -502,7 +508,7 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
               >
                 <label htmlFor="respuesta" className="text-[13px] font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{t("practica.tuRespuesta")}</label>
                 <input
-                  id="respuesta" autoFocus inputMode="decimal" autoComplete="off" value={valor} disabled={chosen !== null}
+                  id="respuesta" autoFocus autoComplete="off" value={valor} disabled={chosen !== null}
                   onChange={(e) => setValor(e.target.value)} placeholder={t("practica.tuRespuesta")}
                   className={`pq-campo pq-campo-num min-w-0 w-full rounded-[11px] border-2 border-[var(--rule-2)] bg-[var(--card)] px-4 tabular-nums focus-visible:border-[var(--lila)] ${result ? (result.correcta ? "fb-ok" : "fb-ko") : ""}`}
                   style={result ? { borderColor: result.correcta ? "var(--ok)" : "var(--ko)", background: result.correcta ? "var(--ok-soft)" : "var(--ko-soft)" } : undefined}

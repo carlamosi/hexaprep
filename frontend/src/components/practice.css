@@ -46,7 +46,7 @@
 .pq-aviso { margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
 
 /* hoja de corrección */
-.pq-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; box-sizing: border-box; max-height: 75vh; overflow-y: auto; background: var(--card); border-top: 1px solid var(--rule-2); border-radius: 22px 22px 0 0; padding: 10px 20px 20px; box-shadow: 0 -10px 30px rgba(0, 0, 0, .14); animation: pq-up .3s var(--ease) both; }
+.pq-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; box-sizing: border-box; max-height: 75dvh; overflow-y: auto; background: var(--card); border-top: 1px solid var(--rule-2); border-radius: 22px 22px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0, 0, 0, .14); animation: pq-up .3s var(--ease) both; }
 .pq-grab { width: 36px; height: 4px; border-radius: 2px; background: var(--rule-2); margin: 0 auto 14px; }
 .pq-sh-h { display: flex; gap: 12px; align-items: center; }
 .pq-badge { width: 44px; height: 40px; flex: none; clip-path: var(--hex-flat); display: flex; align-items: center; justify-content: center; color: var(--paper); }
@@ -121,7 +121,7 @@
 /* escrita con el hueco dentro de la palabra */
 .pq-palabra { line-height: 1.25; display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; font-size: 1.75rem; font-weight: 500; letter-spacing: .03em; overflow-wrap: anywhere; }
 .pq-palabra-g { font-size: 3.375rem; }
-.pq .pq-col input.pq-hueco:not([type="checkbox"]):not([type="radio"]) { box-sizing: border-box; width: auto; min-width: 1.6ch; height: 1.25em; line-height: 1.2; min-height: 0; margin: 0 4px; padding: 0 0 2px; border: 0; border-bottom: 4px solid var(--lila); border-radius: 8px 8px 0 0; background: var(--lila-soft); color: var(--ink); font: inherit; letter-spacing: inherit; text-align: center; field-sizing: content; }
+.pq .pq-col input.pq-hueco:not([type="checkbox"]):not([type="radio"]) { box-sizing: border-box; width: auto; min-width: 1.6ch; min-height: 44px; line-height: 1.2; margin: 0 4px; padding: 0 0 2px; border: 0; border-bottom: 4px solid var(--lila); border-radius: 8px 8px 0 0; background: var(--lila-soft); color: var(--ink); font: inherit; letter-spacing: inherit; text-align: center; field-sizing: content; }
 .pq .pq-col input.pq-hueco-ok:not([type="checkbox"]):not([type="radio"]) { border-bottom-color: var(--ok); background: var(--ok-soft); }
 .pq .pq-col input.pq-hueco:disabled { opacity: 1; }
 

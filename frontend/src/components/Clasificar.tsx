@@ -47,9 +47,10 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
       window.removeEventListener("pointerup", soltar);
       window.removeEventListener("pointercancel", soltar);
       setFantasma(null);
-      if (!movido.current || u.type === "pointercancel") return;
+      if (!movido.current || u.type === "pointercancel") { movido.current = false; return; }
       const zona = document.elementFromPoint(u.clientX, u.clientY)?.closest<HTMLElement>("[data-col]");
       if (zona) colocar(i, zona.dataset.col || null);
+      window.setTimeout(() => { movido.current = false; }, 0); // el click que sigue al arrastre ya pasó; el próximo toque cuenta
     };
     window.addEventListener("pointermove", mover);
     window.addEventListener("pointerup", soltar);

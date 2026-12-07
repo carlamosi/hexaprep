@@ -330,7 +330,7 @@
 
 /* Historia de un tema: hoja desde abajo en móvil, diálogo centrado en escritorio */
 .hp-td-fondo { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; background: rgb(23 19 26 / .55); animation: hp-td-fondo var(--dur-ui) var(--ease) both; }
-.hp-td { box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 520px; max-height: calc(100dvh - 48px); overflow-y: auto; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: var(--paper); color: var(--ink); animation: hp-td-sube var(--dur-enter) var(--ease) both; }
+.hp-td { box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; width: 100%; max-width: 520px; max-height: calc(100dvh - 48px); overflow-y: auto; padding: 10px 20px calc(28px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--paper); color: var(--ink); animation: hp-td-sube var(--dur-enter) var(--ease) both; }
 @keyframes hp-td-fondo { from { opacity: 0; } }
 @keyframes hp-td-sube { from { opacity: 0; transform: translateY(24px); } }
 .hp-td-asa { align-self: center; flex: none; width: 44px; height: 5px; border-radius: 3px; background: var(--rule-2); }
