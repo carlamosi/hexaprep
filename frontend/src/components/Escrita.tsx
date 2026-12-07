@@ -116,6 +116,7 @@ export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubm
           ))}
         </div>
       )}
+      {etiquetas.length > 1 && !frase && !resultado && <p className="rounded-[16px] border border-[var(--rule)] bg-[var(--card)] px-4 py-3.5 text-[15px] text-[var(--ink-2)]">{t("practica.unaFormaPorCampo")}</p>}
       {etiquetas.map((et, i) => {
         const r = resultado?.[i];
         if (palabra) {
@@ -167,8 +168,8 @@ export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubm
           );
         }
         return (
-          <div key={i} className="flex flex-wrap items-center gap-3">
-            <label htmlFor={`escrita-${i}`} className="w-24 text-sm font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{et || t("practica.tuRespuesta")}</label>
+          <div key={i} className="flex flex-col gap-2">
+            <label htmlFor={`escrita-${i}`} className="text-[13px] font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{et || t("practica.tuRespuesta")}</label>
             <input
               id={`escrita-${i}`} ref={(el) => { cajas.current[i] = el; }} autoFocus={i === 0} autoComplete="off" autoCorrect="off" autoCapitalize="none"
               spellCheck={false} lang="ca" value={valores[i]} disabled={disabled}
@@ -180,19 +181,19 @@ export function Escrita({ etiquetas, palabra, frase, disabled, resultado, onSubm
                   if (e.key === "Backspace" || e.key === "Delete") teclas.current.borrados += 1;
                 }
                 if (e.key === "Enter" && i < etiquetas.length - 1) { e.preventDefault(); cajas.current[i + 1]?.focus(); } }}
-              className={`w-64 rounded-[11px] border px-4 py-3 text-lg transition-colors duration-150 focus-visible:border-[var(--lila)] ${
+              className={`pq-campo-g w-full rounded-[11px] border-2 px-4 transition-colors duration-150 focus-visible:border-[var(--lila)] ${
                 r ? (r.correcto ? "border-[var(--ok)] bg-[var(--ok-soft)]" : "border-[var(--ko)] bg-[var(--ko-soft)]") : "border-[var(--rule-2)]"
               }`}
             />
             {r && !r.correcto && <Diferencia escrito={valores[i]} esperado={r.esperado} palabra={palabra ?? undefined} />}
             {r && !r.correcto && (
-              <div className="flex w-full flex-wrap items-center gap-3 sm:pl-[108px]">
+              <div className="flex w-full flex-wrap items-center gap-3">
                 <label htmlFor={`copia-${i}`} className="sr-only">{t("practica.escribelaBien")}</label>
                 <input
                   id={`copia-${i}`} autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} lang="ca"
                   placeholder={t("practica.escribelaBien")} value={copias[i]} disabled={omitida || mismaForma(copias[i], r.esperado)}
                   onChange={(e) => setCopias((cs) => cs.map((c, j) => (j === i ? e.target.value : c)))}
-                  className={`w-64 rounded-[11px] border px-4 py-3 text-lg transition-colors duration-150 ${mismaForma(copias[i], r.esperado) ? "border-[var(--ok)] bg-[var(--ok-soft)]" : "border-[var(--rule-2)]"}`}
+                  className={`pq-campo-g w-full rounded-[11px] border-2 px-4 transition-colors duration-150 ${mismaForma(copias[i], r.esperado) ? "border-[var(--ok)] bg-[var(--ok-soft)]" : "border-[var(--rule-2)]"}`}
                 />
                 {mismaForma(copias[i], r.esperado) && <span aria-hidden="true" className="text-[var(--ok)]">✓</span>}
               </div>

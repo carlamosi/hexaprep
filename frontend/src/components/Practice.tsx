@@ -497,20 +497,20 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
               <Escrita key={question.pregunta_id} etiquetas={question.campos ?? [""]} palabra={hueco} frase={frase} disabled={chosen !== null} resultado={result?.campos} onSubmit={(v, st) => void submitEscrita(v, st)} onCopiaLista={setCopiado} onSeguir={() => void load()} onCopia={(d) => senal("copia", question.pregunta_id, d)} />
             ) : question.tipo === "problema" ? (
               <form
-                className="flex flex-wrap items-center gap-3"
+                className="flex flex-col gap-3"
                 onSubmit={(e) => { e.preventDefault(); void submitProblem(); }}
               >
-                <label htmlFor="respuesta" className="sr-only">{t("practica.tuRespuesta")}</label>
+                <label htmlFor="respuesta" className="text-[13px] font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase">{t("practica.tuRespuesta")}</label>
                 <input
                   id="respuesta" autoFocus inputMode="decimal" autoComplete="off" value={valor} disabled={chosen !== null}
                   onChange={(e) => setValor(e.target.value)} placeholder={t("practica.tuRespuesta")}
-                  className={`pq-campo min-w-0 flex-1 basis-44 rounded-[14px] border border-[var(--rule-2)] bg-[var(--card)] px-4 tabular-nums focus-visible:border-[var(--lila)] ${result ? (result.correcta ? "fb-ok" : "fb-ko") : ""}`}
+                  className={`pq-campo pq-campo-num min-w-0 w-full rounded-[11px] border-2 border-[var(--rule-2)] bg-[var(--card)] px-4 tabular-nums focus-visible:border-[var(--lila)] ${result ? (result.correcta ? "fb-ok" : "fb-ko") : ""}`}
                   style={result ? { borderColor: result.correcta ? "var(--ok)" : "var(--ko)", background: result.correcta ? "var(--ok-soft)" : "var(--ko-soft)" } : undefined}
                 />
                 <button type="submit" disabled={chosen !== null} className="rounded-[11px] bg-[var(--ink)] px-5 py-3 font-medium text-[var(--on-ink)] shadow-[3px_3px_0_var(--lila)] btn-duro disabled:opacity-60">
                   {t("practica.comprobar")}
                 </button>
-                <p className="w-full text-sm text-[var(--ink-3)]">{t("practica.formatoRespuesta")}</p>
+                <p className="w-full text-[13px] text-[var(--ink-3)]">{t("practica.formatoRespuesta")}</p>
                 {numeroMal && <p role="alert" className="w-full text-sm text-[var(--ko)]">{t("practica.numeroNoValido")}</p>}
               </form>
             ) : (
