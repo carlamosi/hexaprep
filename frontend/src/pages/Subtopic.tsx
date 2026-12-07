@@ -5,6 +5,8 @@ import { t } from "../i18n";
 import { clearSession, openSession, savedSession } from "../session";
 import { Review, type Fallo } from "./Review";
 import { ErrorCarga } from "../components/ErrorCarga";
+import { tramo } from "../components/HexMap";
+import "./subtema.css";
 
 type Client = Pick<typeof api, "createSession" | "nextQuestion" | "answer" | "reportQuestion" | "getMap"> & Partial<Pick<typeof api, "getSession">>;
 
@@ -93,24 +95,27 @@ export function Subtopic({ asignaturaId, subtemaId, client = api, onBack }: Prop
     );
   }
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-6">
-      <h1 className="text-2xl font-semibold">{nombre}</h1>
-      <p className="mt-1 text-[var(--ink-3)]">{percent} % {t("panal.dominio")}</p>
-      <h2 className="mt-6 text-lg font-semibold">{t("subtema.conceptos")}</h2>
-      <ul className="mt-2 space-y-1">
+    <section className="mx-auto w-full max-w-3xl px-4 py-6" style={{ "--c": conceptos[0]?.color } as React.CSSProperties}>
+      <button type="button" onClick={onBack} className="min-h-11 px-1 text-[15px] font-medium text-[var(--ink-2)]">{t("subtema.volver")}</button>
+      <div className="st-cab">
+        <span data-testid="subtema-hex" className="st-hex">{Math.round(percent)} %</span>
+        <div className="flex flex-col gap-1">
+          <span className="st-kicker">{t("subtema.kicker")}</span>
+          <h1 className="text-2xl leading-tight font-medium">{nombre}</h1>
+          <span className="text-[13px] text-[var(--ink-2)]">{conceptos.length} {t("subtema.nConceptos")} · {conceptos.filter((c) => tramo(c.percent) === 3).length} {t("subtema.dominados")}</span>
+        </div>
+      </div>
+      <ul className="st-lista">
         {conceptos.map((c) => (
-          <li key={c.concepto_id} className="flex justify-between border-b border-[var(--rule)] py-2">
-            <span>{c.nombre}</span>
-            <span className="tabular-nums text-[var(--ink-2)]">{c.percent} %</span>
+          <li key={c.concepto_id} className="st-fila">
+            <i data-tramo={tramo(c.percent)}>{Math.round(c.percent)}</i>
+            <span><strong className="text-[15px] font-medium">{c.nombre}</strong><small>{t(`subtema.estado.${tramo(c.percent)}`)}</small></span>
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex gap-3">
+      <div className="st-practicar">
         <button type="button" onClick={() => void start()} className="rounded-[11px] bg-[var(--ink)] px-5 py-2 font-medium text-[var(--on-ink)] shadow-[3px_3px_0_var(--lila)] btn-duro">
           {t("subtema.practicar")}
-        </button>
-        <button type="button" onClick={onBack} className="rounded-[11px] border border-[var(--rule-2)] px-4 py-2 text-[var(--lila-ink)]">
-          {t("subtema.volver")}
         </button>
       </div>
     </section>
