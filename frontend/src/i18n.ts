@@ -381,6 +381,7 @@ const es: Dict = {
   "practica.reporte_error": "No se ha podido enviar. Inténtalo otra vez.",
   "panal.practicarTema": "Practicar tema",
   "panal.verPanal": "Ver panal",
+  "panal.indice": "Índice del panal",
   "nav.asignatura": "Asignatura",
   "panal.cerrar": "Cerrar",
   "panel.escala": "Relleno del hexágono = dominio del concepto (aciertos con respuestas suficientes)",

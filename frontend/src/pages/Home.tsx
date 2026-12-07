@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type MapResponse } from "../api";
 import { HexMap } from "../components/HexMap";
+import { IndicePanal } from "../components/IndicePanal";
 import { PanelAsignatura } from "../components/PanelAsignatura";
 import { tonoBanner } from "../colorTema";
 import { Buscador } from "../components/Buscador";
@@ -56,6 +57,7 @@ export function Home({ onSelectSubtema, onPracticar, onPracticarTipo, onPractica
         <svg className="banner-marca" viewBox="-20 -20 280 280" aria-hidden="true">
           {[[120, 120], [214, 120], [167, 201], [73, 201], [26, 120], [73, 39], [167, 39]].map(([x, y], i) => <polygon key={i} points={puntosHex(x, y, 52)} fill="#fff" />)}
         </svg>
+        <IndicePanal hexes={map.hexes} />
         <div className="banner-txt">
           <span className="banner-kicker">{t("panal.titulo")}</span>
           <h1>{map.asignatura}</h1>

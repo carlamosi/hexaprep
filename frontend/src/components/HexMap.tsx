@@ -51,7 +51,7 @@ export function HexMap({ hexes, onSelect, onPracticarTema, subtemas }: {
           {tema.subtemas.map((s) => {
             const pct = subPct(s);
             return (
-              <button key={s.id} type="button" className="fila-tira" aria-label={`${s.nombre}, ${pct} ${t("panal.porCientoDominio")}`} onClick={() => onSelect(s.id)}>
+              <button key={s.id} id={`sub-${s.id}`} type="button" className="fila-tira" aria-label={`${s.nombre}, ${pct} ${t("panal.porCientoDominio")}`} onClick={() => onSelect(s.id)}>
                 <span className="fila-cuerpo">
                   <span className="fila-nombre">{s.nombre}</span>
                   <span className="tira" aria-hidden="true">
