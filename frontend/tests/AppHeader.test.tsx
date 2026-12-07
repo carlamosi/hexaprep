@@ -102,3 +102,13 @@ it("en_otra_pantalla_el_logo_navega_sin_interceptar_y_la_pastilla_marca_la_pesta
   expect(screen.getByRole("link", { name: /Historial/ })).toHaveAttribute("aria-current", "page");
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
 });
+
+it("en_movil_la_barra_inferior_solo_muestra_iconos_pero_cada_enlace_conserva_su_nombre", () => {
+  render(<AppHeader asignatura="Economía" asignaturaId="a1" asignaturas={SUBJECTS.slice(0, 1)} ruta="panal" />);
+  for (const nombre of [/Panal/, /Hoy/, /Historial/, /Perfil/]) {
+    const enlace = screen.getByRole("link", { name: nombre });
+    expect(enlace.querySelector("span")).toHaveClass("max-sm:sr-only"); // texto solo para lectores de pantalla en móvil
+    expect(enlace.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  }
+  expect(screen.getByRole("navigation")).toHaveClass("nav-cristal");
+});

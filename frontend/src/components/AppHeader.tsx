@@ -121,19 +121,19 @@ export function AppHeader({ asignatura, asignaturaId, asignaturas = [], onCambia
           )}
         </div>
         {!sinNav && (
-          <nav ref={navRef} aria-label={t("nav.principal")} className="relative flex items-center gap-1 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:justify-around max-sm:border-t max-sm:border-[var(--rule)] max-sm:bg-[color-mix(in_srgb,var(--paper)_84%,transparent)] max-sm:backdrop-blur-md max-sm:p-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <nav ref={navRef} aria-label={t("nav.principal")} className="nav-cristal relative flex items-center gap-1 max-sm:fixed max-sm:inset-x-[52px] max-sm:bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] max-sm:z-10 max-sm:justify-around">
             {pastilla && <span aria-hidden="true" className={`nav-pastilla ${anima ? "anima" : ""}`} style={{ width: pastilla.w, height: pastilla.h, transform: `translate(${pastilla.x}px, ${pastilla.y}px)` }} />}
             {NAV.map((k) => (
               <a
                 key={k}
                 href={`#${k}`}
                 aria-current={ruta === k ? "page" : undefined}
-                className={`relative z-[1] flex items-center gap-2 rounded-[11px] border px-3 py-2 text-sm font-medium no-underline transition-[color,transform] duration-150 active:scale-[.96] max-sm:flex-col max-sm:gap-0.5 max-sm:text-xs ${
+                className={`relative z-[1] flex items-center gap-2 rounded-[11px] border px-3 py-2 text-sm font-medium no-underline transition-[color,transform] duration-150 active:scale-[.96] max-sm:min-h-[46px] max-sm:flex-1 max-sm:justify-center max-sm:rounded-[23px] max-sm:px-0 max-sm:py-0 ${
                   ruta === k ? "border-transparent text-[var(--ink)]" : "border-transparent text-[var(--ink-2)] hover:text-[var(--lila-ink)]"
                 }`}
               >
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">{ICONOS[k]}</svg>
-                <span>{t(`nav.${k}`)}</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" className="max-sm:h-6 max-sm:w-6" aria-hidden="true" focusable="false">{ICONOS[k]}</svg>
+                <span className="max-sm:sr-only">{t(`nav.${k}`)}</span>
               </a>
             ))}
           </nav>

@@ -11,3 +11,23 @@
 .cab nav a svg { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
 .cab nav a[aria-current="page"] svg { transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .ico-tinte, .cab nav a svg { transition: none; } }
+
+/* Barra inferior del móvil: cápsula de cristal solo con iconos (la pastilla activa es la misma que en escritorio) */
+.nav-cristal { --vidrio: rgba(255, 255, 255, .5); }
+:root[data-theme="dark"] .nav-cristal { --vidrio: rgba(255, 255, 255, .16); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .nav-cristal { --vidrio: rgba(255, 255, 255, .16); } }
+@media (max-width: 639.98px) {
+  .nav-cristal {
+    padding: 5px; gap: 2px; border-radius: 30px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card) 74%, transparent), color-mix(in srgb, var(--card) 36%, transparent) 52%, color-mix(in srgb, var(--card) 50%, transparent));
+    -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: inset 0 1px 0 var(--vidrio), inset 0 0 0 1px var(--vidrio), 0 14px 34px rgb(35 29 39 / .2), 0 2px 8px rgb(35 29 39 / .1);
+  }
+  .nav-cristal .nav-pastilla {
+    border: 0; border-radius: 23px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, transparent), color-mix(in srgb, var(--card) 58%, transparent));
+    box-shadow: inset 0 0 0 1px var(--vidrio), 0 3px 10px color-mix(in srgb, var(--lila) 30%, transparent);
+  }
+  .nav-cristal a[aria-current="page"] { color: var(--lila-ink); }
+}
+@supports not (backdrop-filter: blur(1px)) { @media (max-width: 639.98px) { .nav-cristal { background: color-mix(in srgb, var(--card) 94%, transparent); } } }
