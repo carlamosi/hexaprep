@@ -138,3 +138,10 @@ Cada paso lleva entre paréntesis las skills que más ayudan.
 9. **Ajustes con datos reales (heredado):** el porcentaje baja por D5; mirar `TOPE_POR_DIAS`, `REPETICION`, `REPASO_PESO` y el objetivo 0,7; `desfase_calibracion` necesita 30 respuestas con `p_pred`.
 10. **Ideas sin hacer (heredado):** repaso por pregunta y no por concepto (migración), ejemplo resuelto antes del primer problema en Química y Mates, espaciado ligado a la fecha de examen, H (Trimestral de Economía, aplazado), lupa dentro del panel completo, C4 si Carla da un ejemplo.
 11. **Tarea programada `hexaprep-ejecucion-1`** (sábado 21 a las 13:10): comprobar si corrió y desactivarla; ya no tiene nada que continuar.
+
+## Hecho el 2026-12-07 (rediseño «panal con tiras», en producción)
+- Piezas 1 a 5 de `docs/diseno/TRASPASO.md` y la 6a (vista del subtema). Probado en móvil y oscuro con navegador, no en un iPhone real.
+- **Abierto:** pieza 6b (pantalla de concepto) necesita datos que no existen (fallos por concepto, últimas 8 respuestas, próximo repaso, práctica por concepto): primero backend. Pieza 7 (verbos) es funcionalidad nueva, ver `docs/IDEAS.md`.
+- Las claves `panal.*`, `guia.*` y `subtema.*` nuevas solo existen en castellano (el catalán cae al castellano).
+- El desplegable de asignatura no muestra «N conceptos» (la API no lo da).
+- Sin diseño aún: Inicio/Hoy, Historial, Perfil, escritorio y tableta del panal con tiras.

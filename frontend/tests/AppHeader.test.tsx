@@ -51,6 +51,7 @@ it("selector_works_with_keyboard_and_escape_returns_focus", async () => {
   expect(screen.getByRole("option", { name: /Economía/ })).toHaveFocus();
   await userEvent.keyboard("{ArrowDown}{Enter}");
   expect(a.onCambiar).toHaveBeenCalledWith("a2");
+  await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull()); // que acabe la salida (120 ms) antes de reabrir: con la suite en paralelo se pisaban
   await userEvent.click(a.boton);
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull()); // la salida dura 120 ms

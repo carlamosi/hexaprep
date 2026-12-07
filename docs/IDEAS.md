@@ -88,3 +88,7 @@ Idea transversal: la **ortografía de palabras sueltas es un problema de memoria
 - **Alta**: recuperación activa, repaso espaciado, intercalado (sobre todo en matemáticas), ejemplos trabajados al empezar.
 - **Media**: efecto de generación (escribir tu propio gancho), pretest, corrección de errores con pista antes de revelar, hipercorrección, análisis de errores.
 - **Baja o contextual**: sonidos y animaciones (ayudan a la atención, no a la memoria por sí mismos), mensajes de mentalidad de crecimiento aislados.
+
+## 9. Verbos y pantalla de concepto (maquetas `V-*` y `S-concepto` en `docs/diseno/pantallas/`)
+- **Verbos:** no existe nada en la app (solo preguntas de verbos dentro de los bancos). Haría falta una tabla de conjugaciones generada por reglas, un tipo de pregunta (conjugar, «quin temps és») y dominio por verbo. Empezar por los datos y un tipo de pregunta; la interfaz después.
+- **Concepto:** la maqueta pide fallos más frecuentes, últimas 8 respuestas, próximo repaso y «Practicar este concepto». Requiere endpoints nuevos antes de la interfaz.
