@@ -76,6 +76,22 @@ Cuatro pasos en la maqueta; **implementar 3** (ver D3). Estructura de cada paso:
 ## 6 y 7. Subtema, concepto y verbos
 Pendientes de plan propio cuando se llegue (no hacer en las piezas anteriores). Antes de empezar 7: comprobar con `grep` si el código tiene práctica de verbos (conjugar, tabla, «quin temps és»); si no existe, es una funcionalidad nueva, no un traspaso, y va a `docs/IDEAS.md`.
 
+## Plantilla de sesión (copiar tal cual al empezar una pieza)
+Primer mensaje: «Pieza N de `docs/diseno/TRASPASO.md`. Lee solo esa sección, su maqueta y el componente real. Plan de 3 líneas y espera mi OK.»
+
+Definición de hecho de una pieza (todo verificado en la sesión, nada «debería»):
+1. Tests de la pieza escritos primero y en verde (`python tools/probar.py front`, cola de `data/probar-front.txt`).
+2. Comprobado en el navegador con el servidor de copia de datos (puerto 8010, nunca el 8002) en móvil 390x844 y en oscuro: una captura a escala 0,5.
+3. Sin cambios fuera de los archivos listados en la pieza. Si hace falta tocar otro, parar y avisar.
+4. Cierre con Haiku (siguiente apartado), y anotar en `docs/ESTADO.md` solo lo que quede abierto.
+
+## Cierre con Haiku (commit, push y comprobación del despliegue)
+Cuando la pieza cumple la definición de hecho, la sesión principal lanza **un** subagente con `Agent` y `model: "haiku"`, con este brief (sustituir `<ARCHIVOS>`, `<AREA>` y `<RESUMEN>`):
+
+> En el repositorio hexaprep, rama `main`. 1) `git status --short` y `git diff --stat`. Si hay archivos fuera de `<ARCHIVOS>`, o que parezcan secretos (`.env*`, claves, `data/`, `*.db`), NO hagas commit y devuelve la lista. 2) `git add` solo de `<ARCHIVOS>`. 3) Commit con mensaje `feat(<AREA>): <RESUMEN en una línea, sin guiones largos>` y la línea final `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. 4) `git push`. 5) Espera 90 s y compara el nombre `assets/index-*.js` de `https://hexaprep-app.vercel.app` con el de `frontend/dist/assets`; si difiere, espera 60 s más y repite una vez. 6) Devuelve en 3 líneas: hash del commit, si el push entró y si la web sirve el build nuevo. No edites código ni hagas nada más.
+
+Reglas: el subagente solo hace git y la comprobación. **Los tests los corre la sesión principal antes**, nunca se delegan ni se omiten. Si algo falla, no se empuja. Nunca `--force`, `--no-verify` ni `reset`.
+
 ## Qué no está diseñado (no improvisar)
 Inicio/Hoy, Historial, Perfil, Guardados, Sugerencias, examen, resultado de sesión general, escritorio y tableta del panal. Si una pieza lo toca, dejar el comportamiento actual y avisar a Carla.
 
