@@ -13,11 +13,16 @@ function Diferencia({ escrito, esperado }: { escrito: string; esperado: string[]
   if (!forma || !escrito.trim()) return null;
   const d = compararLetras(escrito, forma);
   return (
-    <p aria-label={`Escribiste ${escrito.trim()}, lo correcto es ${forma}`} className="w-full pl-0 text-lg sm:pl-[108px]">
-      <Letras segs={d.tu} malo="text-[var(--ko)] underline decoration-wavy" />
-      <span aria-hidden="true" className="px-2 text-[var(--ink-3)]">→</span>
-      <Letras segs={d.correcto} malo="text-[var(--ok)] underline" />
-    </p>
+    <div role="group" aria-label={`Escribiste ${escrito.trim()}, lo correcto es ${forma}`} className="flex w-full flex-col gap-3">
+      <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ko)] bg-[var(--ko-soft)] px-4 py-5">
+        <span className="text-xs font-semibold tracking-[.1em] text-[var(--ink-3)] uppercase">{t("practica.hasEscrito")}</span>
+        <span className="text-4xl font-medium tracking-[.03em]"><Letras segs={d.tu} malo="text-[var(--ko)] underline decoration-wavy underline-offset-[6px]" /></span>
+      </div>
+      <div className="flex flex-col items-center gap-2 rounded-[16px] border-2 border-[var(--ok)] bg-[var(--ok-soft)] px-4 py-5">
+        <span className="text-xs font-semibold tracking-[.1em] text-[var(--ok)] uppercase">{t("practica.correcte")}</span>
+        <span className="text-4xl font-medium tracking-[.03em]"><Letras segs={d.correcto} malo="text-[var(--ok)] font-semibold underline underline-offset-[6px]" /></span>
+      </div>
+    </div>
   );
 }
 

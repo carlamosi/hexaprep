@@ -73,7 +73,7 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
             onClick={() => { if (movido.current) { movido.current = false; return; } setSel(sel === i ? null : i); }}
             className={`min-h-11 cursor-grab touch-none select-none rounded-[11px] border px-4 text-lg transition-colors duration-150 active:cursor-grabbing ${fantasma?.i === i ? "opacity-40" : ""} ${estado}`}
           >{p}</button>
-          {r && !r.correcto && <p data-fallo className="text-sm text-[var(--ko)]">{p} → {r.esperado[0]}</p>}
+          {r && !r.correcto && <p data-fallo className="text-sm text-[var(--ko)]">{p} → {r.esperado[0]}. {t("practica.loPusisteEn")} {col}</p>}
         </div>
       );
     });
@@ -84,7 +84,7 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
       <p className="text-sm text-[var(--ink-3)]">{t("practica.clasificaAyuda")}</p>
       <div data-col="" className="flex min-h-11 flex-wrap gap-2" aria-label={t("practica.sinColocar")}>{fichas(null)}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {columnas.map((col) => (
+        {columnas.map((col, n) => (
           <section
             key={col} data-col={col}
             className="flex min-h-32 flex-col gap-2 rounded-[11px] border border-dashed border-[var(--rule-2)] p-2"
@@ -92,8 +92,8 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
             <button
               type="button" disabled={bloqueado || sel === null} aria-label={`${t("practica.columna")} ${col}`}
               onClick={() => sel !== null && colocar(sel, col)}
-              className="min-h-11 rounded-[8px] text-sm font-semibold tracking-[.08em] text-[var(--ink-2)] uppercase transition-colors duration-150 enabled:bg-[var(--lila-soft,transparent)] enabled:ring-1 enabled:ring-[var(--lila)]"
-            >{col}</button>
+              className="min-h-11 rounded-[8px] text-base font-semibold text-[var(--ink)] transition-colors duration-150 enabled:bg-[var(--lila-soft,transparent)] enabled:ring-1 enabled:ring-[var(--lila)]"
+            ><span aria-hidden="true" className="mr-2 inline-flex h-[26px] w-[23px] items-center justify-center bg-[var(--lila-soft)] text-xs text-[var(--lila-ink)] [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]">{n + 1}</span>{col}</button>
             <div className="flex flex-wrap gap-2">{fichas(col)}</div>
           </section>
         ))}
