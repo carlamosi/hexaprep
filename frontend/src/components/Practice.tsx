@@ -512,7 +512,7 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
                 {numeroMal && <p role="alert" className="w-full text-sm text-[var(--ko)]">{t("practica.numeroNoValido")}</p>}
               </form>
             ) : (
-              <ul aria-label={t("practica.opciones")} className="pq-opts">
+              <ul aria-label={t("practica.opciones")} className={`pq-opts ${question.tipo === "vf" ? "pq-vf" : ""}`}>
                 {question.opciones.map((o, i) => {
                   const isCorrect = hecho && o.letra === result.opcion_correcta;
                   const isWrongPick = hecho && !result.correcta && o.letra === chosen;
@@ -527,11 +527,12 @@ export function Practice({ sesionId, client: clientProp = api, onDone, initialAn
                         onClick={() => void choose(i)}
                         className={`pq-opt ${estado} ${isCorrect && o.letra === chosen ? "fb-ok" : isWrongPick ? "fb-ko" : ""}`}
                       >
-                        <span aria-hidden="true" className="pq-lt">{LETTERS[i]}</span>
+                        <span aria-hidden="true" className="pq-lt">
+                          {isCorrect ? hex("M5 12.5l4.5 4.5L19 7.5") : isWrongPick ? hex("M6 6l12 12M18 6L6 18") : LETTERS[i]}
+                        </span>
                         <span className="pq-t"><RichText text={o.texto} /></span>
                         {!hecho && <kbd className="pq-kbd" aria-hidden="true">{LETTERS[i]}</kbd>}
-                        {isCorrect && <span className="pq-ic" aria-hidden="true">{hex("M5 12.5l4.5 4.5L19 7.5")}</span>}
-                        {isWrongPick && <span className="pq-ic" aria-hidden="true">{hex("M6 6l12 12M18 6L6 18")}</span>}
+                        {(isCorrect || isWrongPick) && <span className="pq-tag">{t(isCorrect ? "practica.correcta" : "practica.tuOpcion")}</span>}
                       </button>
                     </li>
                   );
