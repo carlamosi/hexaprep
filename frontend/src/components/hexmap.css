@@ -26,61 +26,36 @@
 .subject-hero .hex-pct { font-size: 1.9rem; letter-spacing: -.02em; }
 .subject-hero .hex-pct small { font-size: .55em; font-weight: 500; }
 
-.tema { margin-bottom: 46px; }
-.tema-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
-.tema-head .chip { width: 18px; height: 16px; clip-path: var(--hex-flat); background: var(--c); align-self: center; }
-.tema-head .tema-pct { margin-left: auto; font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tema-head .tema-pct span { font-size: .78rem; font-weight: 500; color: var(--ink-3); margin-right: 6px; }
+.tema { margin-bottom: 38px; max-width: 46rem; }
+.tema-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; padding: 18px 0 6px; border-bottom: 1.5px solid var(--ink); }
+.tema-head h2 { flex: 1; min-width: 0; font-size: 1.12rem; }
+.tema-head .tema-pct { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--c) 70%, #000); }
+:root[data-theme="dark"] .tema-head .tema-pct { color: color-mix(in srgb, var(--c) 75%, #fff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tema-head .tema-pct { color: color-mix(in srgb, var(--c) 75%, #fff); } }
+/* «Practicar tema»: enlace de texto discreto bajo el título */
+.tema-head .tema-practicar { order: 3; width: 100%; min-height: 44px; margin: 0 0 -6px; padding: 0; border: 0; background: none; text-align: left; font: inherit; font-size: .875rem; font-weight: 600; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.tema-head .tema-practicar:focus-visible { outline: 3px solid var(--lila-ink); outline-offset: 2px; border-radius: 4px; }
 
-.tema-head .tema-practicar { border: 1.5px solid var(--ink); border-radius: 11px; background: var(--card); padding: 4px 12px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; box-shadow: 3px 3px 0 var(--c); --sombra: var(--c); }
-.tema-head .tema-practicar:focus-visible { outline: 3px solid var(--lila-ink); outline-offset: 3px; }
-.subtema { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; padding: 26px 0 30px; border-bottom: 1px solid var(--rule); }
-.subtema:last-child { border-bottom: 0; }
+/* Una fila por subtema: nombre, tira de hexágonos (uno por concepto), porcentaje y flecha */
+.fila-tira { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--rule); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.fila-tira:focus-visible { outline: 3px solid var(--lila-ink); outline-offset: -3px; border-radius: 8px; }
+.fila-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.fila-nombre { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-pct { font-size: .94rem; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fila-flecha { flex: none; color: var(--ink-3); transition: transform var(--dur-ui) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .fila-tira:hover .fila-flecha { transform: translateX(2px); } }
+.tira { display: flex; flex-wrap: wrap; gap: 4px; }
+.tira i { width: 24px; height: 27px; flex: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--rule-2); }
+.tira i[data-tramo="1"] { background: color-mix(in srgb, var(--c) 25%, var(--card)); }
+.tira i[data-tramo="2"] { background: color-mix(in srgb, var(--c) 55%, var(--card)); }
+.tira i[data-tramo="3"] { background: var(--c); }
+@media (prefers-reduced-motion: reduce) { .fila-flecha { transition: none; } }
 
-.subtema-meta .big { display: block; font-size: 2rem; font-weight: 600; letter-spacing: -.02em; margin-top: 10px; font-variant-numeric: tabular-nums; }
-.subtema-meta .big small { font-size: .5em; font-weight: 500; }
-.subtema-meta .meta { color: var(--ink-3); font-size: .82rem; margin: 2px 0 0; }
-.meter { height: 5px; border-radius: 3px; background: var(--rule); overflow: hidden; margin-top: 12px; max-width: 200px; }
-.meter i { display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--c); border-radius: 3px; }
-
-.panal { list-style: none; margin: 0; padding: 0 0 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 30px 4px; }
-.panal li:nth-child(even) { transform: translateY(30px); }
-.hex-tile {
-  display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%;
-  color: var(--ink); background: none; border: 0; font: inherit; cursor: pointer; padding: 4px 4px 2px; border-radius: 12px;
-}
-.hex-tile:focus-visible { outline: 3px solid var(--lila-ink); outline-offset: 3px; }
-.hex-tile .hex-wrap { width: 84px; transition: transform var(--dur-ui) var(--ease); }
-.hex-tile .hex-pct { font-size: .95rem; }
-.hex-tile:focus-visible .hex-wrap { transform: translate(-2px, -3px); }
-@media (hover: hover) and (pointer: fine) { .hex-tile:hover .hex-wrap { transform: translate(-2px, -3px); } }
-@media (hover: hover) and (pointer: fine) { .hex-tile:hover .hex-name { color: var(--ink); } }
-.hex-name {
-  margin-top: 8px; font-size: .78rem; line-height: 1.3; color: var(--ink-2);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 120px;
-}
-.hex-tile.is-new .hex-pct { color: var(--ink-3); font-weight: 500; }
-
-@media (max-width: 780px) {
-  .subtema { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 22px 0 24px; }
-  .subtema-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
-  .subtema-meta .big { margin: 0 0 0 auto; font-size: 1.5rem; order: 2; }
-  .subtema-meta h3 { order: 1; }
-  .subtema-meta .meta { order: 3; width: 100%; margin: 0; }
-  .subtema-meta .meter { display: none; }
-}
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
   .page-head { padding: 28px 0 24px; }
   .subject-hero .hex-wrap { width: 96px; }
   .subject-hero .hex-pct { font-size: 1.35rem; }
-  .panal { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 26px 2px; }
-  .panal li:nth-child(even) { transform: translateY(24px); }
-  .hex-tile .hex-wrap { width: 76px; }
-  .hex-tile .hex-pct { font-size: .88rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hex-tile .hex-wrap { transition: none; }
 }
 
 /* Banner de asignatura (E5): franja del color de la asignatura con nombre grande, panal pequeño, porcentaje y marca de agua */

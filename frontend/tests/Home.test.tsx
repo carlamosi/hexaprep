@@ -22,7 +22,7 @@ describe("Home", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Economía" })).toBeInTheDocument();
     expect(getMap).toHaveBeenCalledWith("eco");
     expect(screen.getByTestId("subtema-pct-s1")).toHaveTextContent("67");
-    await userEvent.click(screen.getByRole("button", { name: /Coste de oportunidad/ }));
+    await userEvent.click(screen.getByRole("button", { name: /La escasez, 67 por ciento/ }));
     expect(onSelect).toHaveBeenCalledWith("s1");
   });
 
