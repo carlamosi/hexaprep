@@ -402,6 +402,7 @@ const es: Dict = {
   "panal.practicarTema": "Practicar tema",
   "panal.verPanal": "Ver panal",
   "panal.indice": "Índice del panal",
+  "panal.indiceTitulo": "Índice",
   "nav.asignatura": "Asignatura",
   "panal.cerrar": "Cerrar",
   "panel.escala": "Relleno del hexágono = dominio del concepto (aciertos con respuestas suficientes)",
