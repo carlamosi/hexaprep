@@ -81,7 +81,7 @@ export function AsignaturaSelector({ asignaturas, actual, onElegir, onAbrir }: P
               style={{ "--c": a.acento, "--p": `${Math.round(a.percent)}%` } as React.CSSProperties}
               onClick={() => elegir(a.id)}
             >
-              <span aria-hidden="true" className="asig-hex" />
+              <span aria-hidden="true" className="asig-hex">{Math.round(a.percent)}%</span>
               <span className="asig-txt">
                 <span className="asig-op-nombre">{a.nombre}</span>
                 <span className="asig-op-meta">{a.idioma.toUpperCase()} · {Math.round(a.percent)} % {t("panal.dominio").toLowerCase()}</span>
