@@ -141,7 +141,8 @@ Cada paso lleva entre paréntesis las skills que más ayudan.
 
 ## Hecho el 2026-12-07 (rediseño «panal con tiras», en producción)
 - Piezas 1 a 5 de `docs/diseno/TRASPASO.md` y la 6a (vista del subtema). Probado en móvil y oscuro con navegador, no en un iPhone real.
-- **Abierto:** pieza 6b (pantalla de concepto) necesita datos que no existen (fallos por concepto, últimas 8 respuestas, próximo repaso, práctica por concepto): primero backend. Pieza 7 (verbos) es funcionalidad nueva, ver `docs/IDEAS.md`.
+- **Pieza 6b hecha:** ficha de concepto (`#concepto/<id>`, `GET /api/concepto/<id>`, práctica de un solo concepto con `concepto_id` en el filtro de sesión). Sin «Ver en el temario» (no hay enlace de fuente por concepto). Al acabar la práctica de un concepto, «Volver al panal» vuelve a la ficha.
+- **Abierto:** pieza 7 (verbos) es funcionalidad nueva, ver `docs/IDEAS.md`. `backend/tests/test_bancos_reales.py` tiene 4 fallos anteriores a este trabajo (bancos reales de Català: id de asignatura no permitido); sin investigar.
 - Las claves `panal.*`, `guia.*` y `subtema.*` nuevas solo existen en castellano (el catalán cae al castellano).
 - El desplegable de asignatura no muestra «N conceptos» (la API no lo da).
 - Sin diseño aún: Inicio/Hoy, Historial, Perfil, escritorio y tableta del panal con tiras.

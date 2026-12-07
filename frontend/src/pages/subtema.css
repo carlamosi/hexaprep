@@ -5,7 +5,7 @@
 :root[data-theme="dark"] .st-kicker { color: color-mix(in srgb, var(--c) 75%, #fff); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .st-kicker { color: color-mix(in srgb, var(--c) 75%, #fff); } }
 .st-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
-.st-fila { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border: 1.5px solid var(--rule-2); border-radius: 16px; background: var(--card); }
+.st-fila { width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border: 1.5px solid var(--rule-2); border-radius: 16px; background: var(--card); }
 .st-fila i { flex: none; width: 40px; height: 44px; display: flex; align-items: center; justify-content: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--rule-2); color: var(--ink-2); font-style: normal; font-size: .81rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-fila i[data-tramo="1"] { background: color-mix(in srgb, var(--c) 25%, var(--card)); color: var(--ink); }
 .st-fila i[data-tramo="2"] { background: color-mix(in srgb, var(--c) 55%, var(--card)); color: var(--ink); }
@@ -16,3 +16,16 @@
 .st-practicar { position: sticky; z-index: 5; bottom: 1rem; margin-top: 20px; display: flex; }
 @media (max-width: 639px) { .st-practicar { bottom: calc(5.5rem + env(safe-area-inset-bottom)); } }
 .st-practicar button:first-child { flex: 1; min-height: 52px; }
+
+.st-fila:disabled { cursor: default; }
+.st-fila:focus-visible { outline: 3px solid var(--lila-ink); outline-offset: 2px; }
+.st-fila > span { flex: 1; }
+.st-flecha { flex: none; color: var(--ink-3); }
+.st-fila:disabled .st-flecha { display: none; }
+/* Ficha de concepto */
+.co-etq { font-size: .81rem; font-weight: 600; color: var(--ink-2); }
+.co-trampas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.co-trampas span { padding: 6px 12px; border-radius: 999px; background: var(--lila-soft); color: var(--lila-ink); font-size: .9rem; }
+.co-recientes { display: flex; gap: 8px; margin-top: 8px; padding: 0; list-style: none; }
+.co-recientes li { width: 30px; height: 34px; display: flex; align-items: center; justify-content: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--rule-2); color: var(--ink-2); }
+.co-recientes li[data-ok="true"] { background: var(--c); color: #fff; }

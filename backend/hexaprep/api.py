@@ -25,7 +25,7 @@ from .db import check_integrity, database_url, get_engine, get_engine_online, up
 from .importer import import_bank
 from .models import (
     Ajuste, Asignatura, Bloque, Concepto, CopiaSeguridad, Dominio, DominioSnapshot, Evento, Explicacion, Fuente, Opcion,
-    Pregunta, Subtema, Tema, utcnow,
+    Intento, Pregunta, Subtema, Tema, utcnow,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -293,6 +293,26 @@ def create_app(db_path: Path | None = None, data_dir: Path | None = None, bookle
         return {"asignatura": a.nombre, "percent": mastery.percent_of(s, "asignatura", a.id), "hexes": hexes,
                 "subtemas": [{"id": i, "nombre": n, "percent": mastery.percent_of(s, "subtema", i)}
                              for i, n in subtemas.items()]}
+
+    @app.get("/api/concepto/{concepto_id}")
+    def concepto_(concepto_id: str, s: Session = Depends(get_session)):
+        c = s.get(Concepto, concepto_id)
+        if c is None or c.deleted_at is not None:
+            raise HTTPException(404, "Concepto desconocido")
+        sub = s.get(Subtema, c.subtema_id)
+        d = s.scalar(select(Dominio).where(Dominio.concepto_id == c.id))
+        activo = d is not None and d.n_intentos > 0
+        intentos = s.execute(select(Intento.correcta, Intento.trampa_elegida).where(
+            Intento.concepto_id == c.id, Intento.deleted_at.is_(None)).order_by(Intento.created_at.desc())).all()
+        fallos = defaultdict(int)
+        for ok, trampa in intentos:
+            if not ok and trampa:
+                fallos[trampa] += 1
+        return {"concepto_id": c.id, "nombre": c.nombre, "subtema_id": sub.id, "subtema": sub.nombre,
+                "percent": mastery.percent_concepto(d.theta, d.sigma, mastery.dias_acierto(s, [c.id]).get(c.id, 0)) if activo else 0,
+                "proximo_repaso": d.proximo_repaso.isoformat() if d is not None and d.proximo_repaso else None,
+                "recientes": [bool(ok) for ok, _ in intentos[:8]][::-1],
+                "trampas": [{"trampa": t, "n": n} for t, n in sorted(fallos.items(), key=lambda x: -x[1])[:3]]}
 
     # ---------- sesiones ----------
     @app.post("/api/sessions")

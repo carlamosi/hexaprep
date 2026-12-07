@@ -71,6 +71,7 @@ class Filtro:
     asignatura_id: str
     tema_id: str | None = None
     subtema_id: str | None = None
+    concepto_id: str | None = None  # práctica de un solo concepto
     solo_fallos: bool = False
     tipos: list[str] | None = None  # test, vf, problema; None = todos
     foco_tema_id: str | None = None  # D2: «tema en curso» que Carla marcó a propósito; sin él nada cambia
@@ -121,6 +122,8 @@ def _candidates(filtro: Filtro) -> Select:
         q = q.where(Tema.id == filtro.tema_id)
     if filtro.subtema_id:
         q = q.where(Subtema.id == filtro.subtema_id)
+    if filtro.concepto_id:
+        q = q.where(Concepto.id == filtro.concepto_id)
     if filtro.tipos:
         q = q.where(Pregunta.tipo.in_(filtro.tipos))
     return q

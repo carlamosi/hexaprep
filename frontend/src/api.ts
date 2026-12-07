@@ -11,10 +11,16 @@ export type Letra = "a" | "b" | "c" | "d";
 export type Confianza = "seguro" | "dudo" | "adivino";
 export type Modo = "practica" | "repaso_subtema" | "repaso_fallos";
 
+export interface ConceptoInfo {
+  concepto_id: string; nombre: string; subtema_id: string; subtema: string; percent: number;
+  proximo_repaso: string | null; recientes: boolean[]; trampas: { trampa: string; n: number }[];
+}
+
 export interface Filtro {
   asignatura_id: string;
   tema_id?: string;
   subtema_id?: string;
+  concepto_id?: string;
   solo_fallos?: boolean;
   /** test, vf, problema; sin indicar, todos. */
   tipos?: string[];
@@ -147,6 +153,7 @@ export const api = {
   authGoogle: (credential: string) => request<{ email: string; nombre: string }>("/api/auth/google", "POST", { credential }),
   authLogout: () => request<{ ok: boolean }>("/api/auth/logout", "POST", {}),
   getSubjects: () => request<Subject[]>("/api/subjects"),
+  getConcepto: (id: string) => request<ConceptoInfo>(`/api/concepto/${id}`),
   getMap: (asignaturaId: string) => request<MapResponse>(`/api/map/${asignaturaId}`),
   createSession: (modo: Modo, filtro: Filtro) =>
     request<{ sesion_id: string }>("/api/sessions", "POST", { modo, filtro }),

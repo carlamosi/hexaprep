@@ -15,17 +15,21 @@ interface Props {
   subtemaId: string;
   client?: Client;
   onBack: () => void;
+  /** Abre la ficha de un concepto (las filas son botones solo si se pasa). */
+  onConcepto?: (conceptoId: string) => void;
+  /** Práctica de un solo concepto: empieza sola y, al acabar, vuelve con `onBack`. */
+  conceptoId?: string;
 }
 
 /** Subtema: su dominio, sus conceptos y práctica sin límite de tanda. */
-export function Subtopic({ asignaturaId, subtemaId, client = api, onBack }: Props) {
+export function Subtopic({ asignaturaId, subtemaId, client = api, onBack, onConcepto, conceptoId }: Props) {
   const [map, setMap] = useState<MapResponse | null>(null);
   const [sid, setSid] = useState<string | null>(null);
   const [answered, setAnswered] = useState(0);
   const [fin, setFin] = useState(false);
   const [failed, setFailed] = useState(false);
   const fallos = useRef<Fallo[]>([]);
-  const key = `hexaprep.sesion.subtema.${subtemaId}`;
+  const key = conceptoId ? `hexaprep.sesion.concepto.${conceptoId}` : `hexaprep.sesion.subtema.${subtemaId}`;
 
   useEffect(() => {
     let alive = true;
@@ -37,13 +41,16 @@ export function Subtopic({ asignaturaId, subtemaId, client = api, onBack }: Prop
     if (!savedSession(key)) fallos.current = [];
     try {
       const o = await openSession(key, client, () =>
-        client.createSession("repaso_subtema", { asignatura_id: asignaturaId, subtema_id: subtemaId }));
+        client.createSession("repaso_subtema", { asignatura_id: asignaturaId, subtema_id: subtemaId, ...(conceptoId ? { concepto_id: conceptoId } : {}) }));
       setSid(o.sid);
       setAnswered(o.answered);
     } catch {
       setFailed(true);
     }
   }
+
+  const empezado = useRef(false);
+  useEffect(() => { if (conceptoId && map && !empezado.current) { empezado.current = true; void start(); } }, [conceptoId, map]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function done() {
     clearSession(key);
@@ -84,7 +91,7 @@ export function Subtopic({ asignaturaId, subtemaId, client = api, onBack }: Prop
       <>
         <Review fallos={fallos.current} />
         <div className="mx-auto flex max-w-3xl gap-3 px-4 pb-8">
-          <button type="button" onClick={() => { setFin(false); setSid(null); }} className="rounded-[11px] border border-[var(--rule-2)] px-4 py-2 text-[var(--lila-ink)]">
+          <button type="button" onClick={() => { if (conceptoId) onBack(); else { setFin(false); setSid(null); } }} className="rounded-[11px] border border-[var(--rule-2)] px-4 py-2 text-[var(--lila-ink)]">
             {nombre}
           </button>
           <button type="button" onClick={onBack} className="rounded-[11px] bg-[var(--ink)] px-5 py-2 font-medium text-[var(--on-ink)] shadow-[3px_3px_0_var(--lila)] btn-duro">
@@ -107,9 +114,12 @@ export function Subtopic({ asignaturaId, subtemaId, client = api, onBack }: Prop
       </div>
       <ul className="st-lista">
         {conceptos.map((c) => (
-          <li key={c.concepto_id} className="st-fila">
-            <i data-tramo={tramo(c.percent)}>{Math.round(c.percent)}</i>
-            <span><strong className="text-[15px] font-medium">{c.nombre}</strong><small>{t(`subtema.estado.${tramo(c.percent)}`)}</small></span>
+          <li key={c.concepto_id}>
+            <button type="button" className="st-fila" disabled={!onConcepto} onClick={() => onConcepto?.(c.concepto_id)}>
+              <i data-tramo={tramo(c.percent)}>{Math.round(c.percent)}</i>
+              <span><strong className="text-[15px] font-medium">{c.nombre}</strong><small>{t(`subtema.estado.${tramo(c.percent)}`)}</small></span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" className="st-flecha"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
           </li>
         ))}
       </ul>

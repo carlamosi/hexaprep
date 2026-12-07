@@ -9,6 +9,7 @@ import { History } from "./pages/History";
 import { Home } from "./pages/Home";
 import { Perfil } from "./pages/Perfil";
 import { Subtopic } from "./pages/Subtopic";
+import { Concepto } from "./pages/Concepto";
 import { Suggestions } from "./pages/Suggestions";
 import { ErrorCarga } from "./components/ErrorCarga";
 import { guardarRuta, rutaGuardada } from "./session";
@@ -36,7 +37,7 @@ export default function App() {
   const [route, arg, arg2] = hash.split("/"); // practica/<tema o _>/<test o problemas>
 
   useEffect(() => { if (route === "ajustes") go("perfil"); }, [route, go]); // enlaces antiguos
-  useEffect(() => { guardarRuta(route === "practica" || route === "subtema" ? hash : null); }, [route, hash]);
+  useEffect(() => { guardarRuta(route === "practica" || route === "subtema" || route === "concepto" ? hash : null); }, [route, hash]);
 
   const TITULOS: Record<string, string> = { panal: "nav.panal", hoy: "nav.hoy", historial: "nav.historial", guardados: "guardados.titulo", perfil: "nav.perfil" };
   useEffect(() => { // título de la pestaña: «Català · Historial · HexaPrep»
@@ -45,7 +46,7 @@ export default function App() {
 
   // la práctica de una asignatura en catalán lleva la interfaz en catalán; el resto de pantallas siguen en castellano
   const idioma = subjects.find((s) => s.id === asignaturaId)?.idioma;
-  setLang((route === "practica" || route === "subtema") && idioma === "ca" ? "ca" : "es");
+  setLang((route === "practica" || route === "subtema" || route === "concepto") && idioma === "ca" ? "ca" : "es");
 
   let page = null;
   if (route === "panal") page = <Home onSelectSubtema={(s) => go(`subtema/${s}`)} onPracticar={() => go("practica")} onPracticarTipo={(g) => go(`practica/_/${g}`)} onPracticarTema={(tm) => go(`practica/${tm}`)} />;
@@ -55,7 +56,8 @@ export default function App() {
   else if (asignaturaId && route === "guardados") page = <Guardados asignaturaId={asignaturaId} />;
   else if (route === "perfil") page = <Perfil asignaturaId={asignaturaId} />;
   else if (asignaturaId && route === "practica") page = <FreePractice key={`${arg}/${arg2}`} asignaturaId={asignaturaId} temaId={arg && arg !== "_" ? arg : undefined} tipos={arg2} onFinish={() => go("panal")} />;
-  else if (asignaturaId && route === "subtema" && arg) page = <Subtopic asignaturaId={asignaturaId} subtemaId={arg} onBack={() => go("panal")} />;
+  else if (asignaturaId && route === "subtema" && arg) page = <Subtopic asignaturaId={asignaturaId} subtemaId={arg} onBack={() => go("panal")} onConcepto={(c) => go(`concepto/${c}`)} />;
+  else if (asignaturaId && route === "concepto" && arg) page = <Concepto asignaturaId={asignaturaId} conceptoId={arg} color={subjects.find((x) => x.id === asignaturaId)?.acento} onBack={() => window.history.back()} />;
 
   const sinNav = route === "practica";
   return (
