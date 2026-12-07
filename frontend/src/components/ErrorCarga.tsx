@@ -15,6 +15,7 @@ export function ErrorCarga({ onReintentar = () => window.location.reload() }: { 
         <h1>{t("error.titulo")}</h1>
         <p>{t("error.detalle")}</p>
         <button type="button" onClick={onReintentar}>{t("error.reintentar")}</button>
+        <a href="#panal" className="error-carga-volver">{t("error.volver")}</a>
       </div>
     </main>
   );

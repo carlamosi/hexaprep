@@ -29,7 +29,9 @@ describe("Home", () => {
   it("shows_error_text_when_api_fails", async () => {
     vi.spyOn(api, "getSubjects").mockRejectedValue(new Error("x"));
     render(<Home />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("No hemos podido cargar");
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido cargar");
+    expect(screen.getByRole("alert")).toHaveTextContent("Lo que ya respondiste está guardado");
+    expect(screen.getByRole("link", { name: "Volver al panal" })).toHaveAttribute("href", "#panal");
   });
 
   const MAPA = {
