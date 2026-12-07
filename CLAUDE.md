@@ -1,6 +1,6 @@
 # HexaPrep · instrucciones del proyecto
 
-App web de práctica (local y online en Vercel con base Neon y acceso con Google) para Carla Monté Sihuro («Monté» siempre con acento) y otras dos personas: Economía, Química (catalán), Matemáticas y Català, con test, verdadero/falso, problemas numéricos y preguntas escritas. Qué y por qué: `SPEC.md` (última sección). **Retomar en una conversación nueva: `docs/ARRANQUE.md`** (primer mensaje y skills según la petición); ideas y backlog: `docs/IDEAS.md`.
+App web de práctica (local y online en Vercel con base Neon y acceso con Google) para Carla Monté Sihuro («Monté» siempre con acento) y otras dos personas: Economía, Química (catalán), Matemáticas y Català, con test, verdadero/falso, problemas numéricos y preguntas escritas. Qué y por qué: `SPEC.md` (última sección). **Retomar en una conversación nueva: `docs/ARRANQUE.md`** (primer mensaje y skills según la petición); ideas y backlog: `docs/IDEAS.md`. **Rediseño «panal con tiras» (barra de iconos, selector de cristal, guía): `docs/diseno/TRASPASO.md`, una pieza por sesión.**
 
 ## Estado y reglas de trabajo
 - El plan original (20 tareas) está hecho: no lo vuelvas a ejecutar. De `docs/ESTADO.md` lee solo las secciones del final («Hecho el 2026-11-22» y «Siguientes pasos propuestos»); el resto (cómo probar, infraestructura online, pendientes) solo cuando la tarea lo toque. **Antes de tocar `banks/*/src` lee «Cómo se amplían los bancos»: los ids dependen de la posición, no edites ni reordenes archivos antiguos.**
