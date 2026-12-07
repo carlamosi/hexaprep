@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Clasificar, columnasDe } from "../src/components/Clasificar";
@@ -6,6 +6,7 @@ import { Clasificar, columnasDe } from "../src/components/Clasificar";
 describe("columnasDe", () => {
   it("lee_las_columnas_del_enunciado_y_no_confunde_otras_escritas", () => {
     expect(columnasDe("Classifica cada paraula: creixent, decreixent, hiat o res.")).toEqual(["creixent", "decreixent", "hiat", "res"]);
+    expect(columnasDe("Classifica cada paraula escrivint: creixent, decreixent, hiat o res.")).toEqual(["creixent", "decreixent", "hiat", "res"]);
     expect(columnasDe("Escriu el gerundi del verb «admetre».")).toBeNull();
   });
 });
@@ -33,5 +34,20 @@ describe("Clasificar", () => {
       { etiqueta: "dia", correcto: false, esperado: ["hiat"], nota: null }]} onSubmit={vi.fn()} initial={["creixent", "creixent"]} />);
     expect(screen.getByText(/dia/, { selector: "[data-fallo]" })).toBeInTheDocument();
     expect(screen.getByText(/hiat/, { selector: "[data-fallo]" })).toBeInTheDocument();
+  });
+
+  it("arrastrar_con_el_puntero_una_palabra_a_una_columna_la_coloca", async () => {
+    const onSubmit = vi.fn();
+    render(<Clasificar palabras={["quadre"]} columnas={COLS} disabled={false} resultado={undefined} onSubmit={onSubmit} />);
+    const ficha = screen.getByRole("button", { name: "quadre" });
+    const col = screen.getByRole("button", { name: /columna hiat/i }).closest("[data-col]") as HTMLElement;
+    expect(col).not.toBeNull();
+    document.elementFromPoint = () => col;
+    fireEvent.pointerDown(ficha, { pointerId: 1, clientX: 10, clientY: 10, button: 0 });
+    fireEvent.pointerMove(window, { pointerId: 1, clientX: 80, clientY: 90 });
+    fireEvent.pointerUp(window, { pointerId: 1, clientX: 80, clientY: 90 });
+    expect(col.textContent).toContain("quadre");
+    await userEvent.click(screen.getByRole("button", { name: /comprovar|comprobar/i }));
+    expect(onSubmit).toHaveBeenCalledWith(["hiat"], expect.any(Object));
   });
 });

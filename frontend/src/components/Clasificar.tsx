@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AnswerResult } from "../api";
 import { t } from "../i18n";
 
 // shortcut: una «clasificar» es una escrita cuyo enunciado es «Classifica cada paraula: A, B o C.»; si hace falta otro texto, pasar a un campo `columnas` en el banco.
-const PATRON = /^Classifica cada paraula: (.+)\.$/;
+const PATRON = /^Classifica cada paraula(?: escrivint)?: (.+)\.$/;
 
 /** Columnas de una pregunta de clasificar, o null si el enunciado no es de ese tipo. */
 export function columnasDe(enunciado: string): string[] | null {
@@ -29,6 +29,32 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
   const [t0] = useState(() => performance.now());
   useEffect(() => { onCopiaLista?.(true); }, [onCopiaLista]);
   const bloqueado = disabled || resultado != null;
+  const [fantasma, setFantasma] = useState<{ i: number; x: number; y: number } | null>(null);
+  const movido = useRef(false);
+
+  // Arrastre con el puntero (ratón, lápiz y dedo): no depende del drag nativo de HTML, que falla en botones y en móvil.
+  function empezar(e: React.PointerEvent, i: number) {
+    if (bloqueado || e.button !== 0) return;
+    const x0 = e.clientX, y0 = e.clientY;
+    movido.current = false;
+    const mover = (m: PointerEvent) => {
+      if (!movido.current && Math.hypot(m.clientX - x0, m.clientY - y0) < 6) return;
+      movido.current = true;
+      setFantasma({ i, x: m.clientX, y: m.clientY });
+    };
+    const soltar = (u: PointerEvent) => {
+      window.removeEventListener("pointermove", mover);
+      window.removeEventListener("pointerup", soltar);
+      window.removeEventListener("pointercancel", soltar);
+      setFantasma(null);
+      if (!movido.current || u.type === "pointercancel") return;
+      const zona = document.elementFromPoint(u.clientX, u.clientY)?.closest<HTMLElement>("[data-col]");
+      if (zona) colocar(i, zona.dataset.col || null);
+    };
+    window.addEventListener("pointermove", mover);
+    window.addEventListener("pointerup", soltar);
+    window.addEventListener("pointercancel", soltar);
+  }
 
   function colocar(i: number, col: string | null) {
     setLugar((l) => l.map((x, j) => (j === i ? col : x)));
@@ -42,10 +68,10 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
       return (
         <div key={i} className="flex flex-col items-start gap-1">
           <button
-            type="button" draggable={!bloqueado} disabled={bloqueado} aria-pressed={sel === i}
-            onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(i)); setSel(i); }}
-            onClick={() => setSel(sel === i ? null : i)}
-            className={`min-h-11 cursor-grab rounded-[11px] border px-4 text-lg transition-colors duration-150 active:cursor-grabbing ${estado}`}
+            type="button" disabled={bloqueado} aria-pressed={sel === i}
+            onPointerDown={(e) => empezar(e, i)}
+            onClick={() => { if (movido.current) { movido.current = false; return; } setSel(sel === i ? null : i); }}
+            className={`min-h-11 cursor-grab touch-none select-none rounded-[11px] border px-4 text-lg transition-colors duration-150 active:cursor-grabbing ${fantasma?.i === i ? "opacity-40" : ""} ${estado}`}
           >{p}</button>
           {r && !r.correcto && <p data-fallo className="text-sm text-[var(--ko)]">{p} → {r.esperado[0]}</p>}
         </div>
@@ -56,12 +82,11 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
   return (
     <div className="mt-5 space-y-4">
       <p className="text-sm text-[var(--ink-3)]">{t("practica.clasificaAyuda")}</p>
-      <div className="flex min-h-11 flex-wrap gap-2" aria-label={t("practica.sinColocar")}>{fichas(null)}</div>
+      <div data-col="" className="flex min-h-11 flex-wrap gap-2" aria-label={t("practica.sinColocar")}>{fichas(null)}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {columnas.map((col) => (
           <section
-            key={col} onDragOver={(e) => { if (!bloqueado) e.preventDefault(); }}
-            onDrop={(e) => { e.preventDefault(); if (!bloqueado) colocar(Number(e.dataTransfer.getData("text/plain")), col); }}
+            key={col} data-col={col}
             className="flex min-h-32 flex-col gap-2 rounded-[11px] border border-dashed border-[var(--rule-2)] p-2"
           >
             <button
@@ -73,6 +98,9 @@ export function Clasificar({ palabras, columnas, disabled, resultado, onSubmit, 
           </section>
         ))}
       </div>
+      {fantasma && (
+        <div aria-hidden="true" style={{ left: fantasma.x, top: fantasma.y }} className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-[11px] border border-[var(--lila)] bg-[var(--card)] px-4 py-2 text-lg shadow-lg">{palabras[fantasma.i]}</div>
+      )}
       {!resultado && (
         <button
           type="button" disabled={bloqueado || lugar.some((x) => x === null)}
