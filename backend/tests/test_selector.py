@@ -129,3 +129,20 @@ def test_question_out_names_its_tema_and_subtema(session, bank):
     asig, sid = setup(session, bank, [("q1", "c1", "Mi subtema", 3)])
     q = next_question(session, sid, Filtro(asig))
     assert (q.tema, q.subtema) == ("T1 Decisiones", "Mi subtema")
+
+
+def test_question_failed_in_earlier_session_comes_back_first(session, bank):
+    """La pregunta concreta que fallaste otro día vuelve antes que una ya acertada del mismo concepto."""
+    from hexaprep.selector import Filtro, next_question
+    import random as _r
+
+    import_bank(session, make_bank(bank, [("q1", "A", "s", 3), ("q2", "A", "s", 3)]))
+    ids = {c: session.scalar(select(Pregunta.id).where(Pregunta.clave == c)) for c in ("q1", "q2")}
+    sid = start_session(session, "practica", {})
+    submit_answer(session, sid, ids["q1"], ["a", "b", "c", "d"], "a", None, {})
+    submit_answer(session, sid, ids["q2"], ["a", "b", "c", "d"], "b", None, {})
+    asig = session.scalar(select(Asignatura.id))
+    for semilla in range(5):
+        q = next_question(session, start_session(session, "practica", {}), Filtro(asignatura_id=asig),
+                          rng=_r.Random(semilla), variedad=1)
+        assert q.pregunta_id == ids["q2"]

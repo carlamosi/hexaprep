@@ -571,6 +571,8 @@ def create_app(db_path: Path | None = None, data_dir: Path | None = None, bookle
                 s.add(Ajuste(clave=clave, valor=body.fecha))
             else:
                 fila.valor = body.fecha
+        s.flush()
+        scheduling.retope_asignatura(s, asignatura_id)  # los repasos ya programados también respetan la fecha nueva
         s.commit()
         return _examen(s, asignatura_id)
 

@@ -121,3 +121,36 @@ def test_suggestions_can_be_limited_to_one_subject_and_carry_a_reason_code(sessi
     assert [s.concepto for s in solo] == ["A"]
     assert solo[0].razon in {"olvido", "pocos_datos", "poco_dominio", "rendimiento"}
     assert suggestions(session, now, asignatura_id="no-existe") == []
+
+
+def test_retry_of_same_question_in_session_does_not_count_again(session, bank):
+    """Reescribir una escrita fallada tras ver la solución no es recuperar de memoria: no debe ser un segundo Again."""
+    from hexaprep.models import Intento
+
+    import_bank(session, make_bank(bank, [("q1", "A", "s", 3)]))
+    submit_answer(session, start_session(session, "practica", {}), session.scalar(select(Pregunta.id)), ORDEN, "b", None, {})
+    dom = session.scalar(select(Dominio))
+    antes = dom.fsrs_state["difficulty"]
+    i = session.scalar(select(Intento))
+    session.add(Intento(**{c: getattr(i, c) for c in ("evento_id", "sesion_id", "pregunta_id", "concepto_id",
+                                                     "opcion_inicial", "opcion_final", "orden_opciones", "correcta",
+                                                     "hora_dia", "dia_semana", "posicion_sesion", "dificultad")}))
+    session.flush()
+    rebuild(session, dom.concepto_id)
+    assert dom.fsrs_state["difficulty"] == antes
+
+
+def test_exam_date_caps_next_review(session, bank):
+    """Ningún repaso queda programado para después del examen: el último toca, como tarde, el día antes."""
+    from hexaprep.models import Ajuste
+    from hexaprep import tiempo
+
+    import_bank(session, make_bank(bank, [("q1", "A", "s", 3)]))
+    asig = session.scalar(select(Asignatura.id))
+    examen = tiempo.hoy() + timedelta(days=2)
+    session.add(Ajuste(clave=f"examen:{asig}", valor=examen.isoformat()))
+    session.commit()
+    submit_answer(session, start_session(session, "practica", {}), session.scalar(select(Pregunta.id)), ORDEN, "a", None, {})
+    dom = session.scalar(select(Dominio))
+    assert dom.proximo_repaso <= datetime.combine(examen - timedelta(days=1), datetime.min.time())
+    assert due(dom.fsrs_state) > dom.proximo_repaso  # el estado FSRS no se toca, solo la fecha de repaso

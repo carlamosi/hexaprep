@@ -1,6 +1,6 @@
 """Repetición espaciada FSRS (un estado por concepto) y sugerencias de qué repasar."""
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from fsrs import Card, Rating, Scheduler
@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .mastery import _dominio, expected_correct, sigmoid, update
-from .models import Bloque, Concepto, Dominio, Evento, Intento, Pregunta, Subtema, Tema
+from .models import Ajuste, Bloque, Concepto, Dominio, Evento, Intento, Pregunta, Subtema, Tema
 
 # Sin pasos de aprendizaje: las sesiones son libres, el primer intervalo ya es de días.
 _SCHEDULER = Scheduler(learning_steps=(), relearning_steps=(), enable_fuzzing=False)
@@ -70,17 +70,45 @@ def rebuild(session: Session, concepto_id: str) -> None:
         .order_by(Intento.id)).all()
     state = None
     vistos: set[str] = set()  # sesiones en las que el concepto ya tuvo una revisión
+    preguntas: set[tuple[str, str]] = set()
     for i, payload in rows:
         # D5: solo la primera revisión del concepto en cada sesión suma a FSRS; repetir minutos después no es espaciado.
-        # Un fallo sí cuenta siempre (olvido real) y un acierto repetido no.
-        if i.sesion_id in vistos and i.correcta:
+        # Un fallo sí cuenta siempre (olvido real) y un acierto repetido no. Reescribir la misma pregunta tras ver la
+        # solución tampoco cuenta: no es recuperar de memoria y un segundo Again disparaba la dificultad (6,4 a 8,8).
+        if (i.sesion_id in vistos and i.correcta) or (i.sesion_id, i.pregunta_id) in preguntas:
             continue
         vistos.add(i.sesion_id)
+        preguntas.add((i.sesion_id, i.pregunta_id))
         p = payload if isinstance(payload, dict) else {}
         borrados = (p.get("tiempos") or {}).get("n_borrados")
         state = schedule(state, rate(i.correcta, i.confianza, p.get("ritmo"), borrados), i.created_at)
     _store(dom, state)
+    if state and rows:
+        _tope_examen(session, dom, concepto_id, rows[-1][0].created_at)
     session.flush()
+
+
+def _tope_examen(session: Session, dom: Dominio, concepto_id: str, ultima: datetime) -> None:
+    """Con fecha de examen, el repaso no puede caer después: como tarde el día antes (FSRS solo ve la curva, no el examen)."""
+    asig = session.scalar(select(Bloque.asignatura_id).join(Tema, Tema.bloque_id == Bloque.id)
+                          .join(Subtema, Subtema.tema_id == Tema.id).join(Concepto, Concepto.subtema_id == Subtema.id)
+                          .where(Concepto.id == concepto_id))
+    fecha = session.scalar(select(Ajuste.valor).where(Ajuste.clave == f"examen:{asig}"))
+    if not isinstance(fecha, str) or not fecha:
+        return
+    tope = datetime.combine(date.fromisoformat(fecha) - timedelta(days=1), datetime.min.time())
+    if ultima < tope < dom.proximo_repaso:
+        dom.proximo_repaso = tope
+
+
+def retope_asignatura(session: Session, asignatura_id: str) -> None:
+    """Al poner o cambiar la fecha de examen, recalcula la fecha de repaso de los conceptos ya practicados."""
+    ids = session.scalars(select(Dominio.concepto_id).join(Concepto, Concepto.id == Dominio.concepto_id)
+                          .join(Subtema, Subtema.id == Concepto.subtema_id).join(Tema, Tema.id == Subtema.tema_id)
+                          .join(Bloque, Bloque.id == Tema.bloque_id)
+                          .where(Bloque.asignatura_id == asignatura_id, Dominio.n_intentos > 0)).all()
+    for cid in ids:
+        rebuild(session, cid)
 
 
 @dataclass

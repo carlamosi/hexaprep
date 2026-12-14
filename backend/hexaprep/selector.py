@@ -37,6 +37,7 @@ FAIL_GAP = 2  # respuestas intermedias antes de reintroducir un concepto fallado
 SKIP_GAP = 3
 REINTENTO_GAP = 3  # respuestas intermedias antes de repetir una escrita fallada (la misma pregunta, una sola vez)
 SEEN_PENALTY = 0.15
+FALLADA_PENALTY = 0.05  # la pregunta fallada en otra sesión: después de las nuevas, antes que las ya acertadas
 TOP_K = 5
 SAME_CONCEPT = 1.0
 SAME_SUBTEMA = 0.05
@@ -323,6 +324,12 @@ def next_question(session: Session, sesion_id: str, filtro: Filtro, rng: random.
 
     dominios = {d.concepto_id: d for d in session.scalars(select(Dominio))}
     seen = _seen_counts(session)
+    # preguntas cuya última respuesta (en cualquier sesión) fue un fallo: recuperar ese error concreto fija la corrección
+    ultima_por_clave: dict[str, bool] = {}
+    for clave, correcta in session.execute(select(Pregunta.clave, Intento.correcta).join(Intento, Intento.pregunta_id == Pregunta.id)
+                                           .where(Intento.deleted_at.is_(None)).order_by(Intento.id)):
+        ultima_por_clave[clave] = correcta
+    falladas = {c for c, ok in ultima_por_clave.items() if not ok}
     last_concept = answered[-1][2] if answered else None
     last_subtema = session.scalar(select(Concepto.subtema_id).where(Concepto.id == last_concept)) if answered else None
     ultimos_tipos = [session.scalar(select(Pregunta.tipo).where(Pregunta.id == a[0])) for a in answered[-2:]]
@@ -338,7 +345,7 @@ def next_question(session: Session, sesion_id: str, filtro: Filtro, rng: random.
     def score(item: tuple[Pregunta, str]) -> float:
         p, sub = item
         s = abs(p_cal(p) - (filtro.objetivo or TARGET))
-        s += SEEN_PENALTY * min(seen.get(p.clave, 0), 3)
+        s += FALLADA_PENALTY if p.clave in falladas else SEEN_PENALTY * min(seen.get(p.clave, 0), 3)
         if not filtro.subtema_id and sub == last_subtema:
             s += SAME_SUBTEMA
         s += sum(w for t, w in zip(reversed(ultimos_tipos), (SAME_TIPO, SAME_TIPO / 2)) if t == p.tipo)
