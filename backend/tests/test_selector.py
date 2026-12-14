@@ -146,3 +146,21 @@ def test_question_failed_in_earlier_session_comes_back_first(session, bank):
         q = next_question(session, start_session(session, "practica", {}), Filtro(asignatura_id=asig),
                           rng=_r.Random(semilla), variedad=1)
         assert q.pregunta_id == ids["q2"]
+
+
+def test_new_concept_comes_from_the_least_covered_topic(session, bank):
+    """Equilibrio de temas: con el tema T1 ya empezado, el siguiente concepto nuevo sale del tema T2 (sin tocar)."""
+    import json as _j
+    from conftest import BankFile
+
+    data = _j.loads(make_bank(bank, [("a1", "A1", "s1", 3), ("a2", "A2", "s3", 3), ("a3", "A3", "s3", 3),
+                                     ("b1", "B1", "s2", 5)]).model_dump_json())
+    for p in data["preguntas"]:
+        p["tema"] = "T2" if p["id"].startswith("b") else "T1"
+    import_bank(session, BankFile.model_validate(data))
+    asig = session.scalar(select(Asignatura.id))
+    sid = start_session(session, "practica", {})
+    submit_answer(session, sid, session.scalar(select(Pregunta.id).where(Pregunta.clave == "a1")), ORDEN, "a", None, {})
+    for semilla in range(5):
+        q = next_question(session, start_session(session, "practica", {}), Filtro(asig), rng=random.Random(semilla))
+        assert clave(session, q) == "b1"
