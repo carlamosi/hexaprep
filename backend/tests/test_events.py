@@ -134,3 +134,31 @@ def test_derived_failure_does_not_lose_the_answer(ctx, session, db_path, monkeyp
     other = Session(get_engine(db_path))
     assert len(other.scalars(select(Intento)).all()) == 1
     other.close()
+
+
+def test_double_submit_race_is_rejected_by_the_database(session, bank, monkeypatch):
+    """Doble toque o reintento de red: si las dos peticiones pasan la comprobación a la vez, la base frena la segunda."""
+    import pytest
+    from sqlalchemy import func, select as _sel
+    from hexaprep import events as ev
+    from hexaprep.importer import import_bank
+    from hexaprep.models import Intento, Pregunta
+
+    import_bank(session, bank)
+    sid = ev.start_session(session, "practica", {})
+    pid = session.scalar(_sel(Pregunta.id).where(Pregunta.tipo == "test"))
+    ev.submit_answer(session, sid, pid, ["a", "b", "c", "d"], "a", None, {})
+    real = session.scalars
+
+    def sin_previos(stmt, *a, **k):  # simula la carrera: la segunda petición no ve la primera respuesta
+        if "intento.correcta" in str(stmt) and "intento.sesion_id" in str(stmt):
+            monkeypatch.setattr(session, "scalars", real)
+            return real(stmt.where(Intento.id == "ninguno"), *a, **k)
+        return real(stmt, *a, **k)
+
+    monkeypatch.setattr(session, "scalars", sin_previos)
+    monkeypatch.setattr(session, "scalar", lambda stmt, *a, _r=session.scalar, **k: 0 if "count" in str(stmt) else _r(stmt, *a, **k))
+    with pytest.raises(ev.AlreadyAnswered):
+        ev.submit_answer(session, sid, pid, ["a", "b", "c", "d"], "a", None, {})
+    monkeypatch.undo()
+    assert session.scalar(_sel(func.count()).select_from(Intento)) == 1

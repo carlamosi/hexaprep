@@ -147,6 +147,7 @@ class Evento(Base):
 
 class Intento(Base):
     __tablename__ = "intento"
+    __table_args__ = (UniqueConstraint("sesion_id", "posicion_sesion", name="uq_intento_sesion_posicion"),)
     evento_id: Mapped[str] = fk("evento")
     sesion_id: Mapped[str] = fk("sesion")
     pregunta_id: Mapped[str] = fk("pregunta")

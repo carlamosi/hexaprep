@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import mastery, scheduling
@@ -259,9 +260,13 @@ def submit_answer(session: Session, sesion_id: str, pregunta_id: str, orden_opci
         dificultad=pregunta.dificultad_base,
     )
     session.add(intento)
-    session.flush()
-    intento_id = intento.id
-    _commit(session)  # la respuesta queda guardada antes de calcular nada derivado
+    try:
+        session.flush()
+        intento_id = intento.id
+        _commit(session)  # la respuesta queda guardada antes de calcular nada derivado
+    except IntegrityError:  # doble envío simultáneo: la otra petición ya guardó esta posición
+        session.rollback()
+        raise AlreadyAnswered("pregunta ya respondida en esta sesión") from None
     try:
         mastery.apply_attempt(session, intento)
         scheduling.apply_attempt(session, intento)

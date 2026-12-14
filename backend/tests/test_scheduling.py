@@ -134,7 +134,7 @@ def test_retry_of_same_question_in_session_does_not_count_again(session, bank):
     i = session.scalar(select(Intento))
     session.add(Intento(**{c: getattr(i, c) for c in ("evento_id", "sesion_id", "pregunta_id", "concepto_id",
                                                      "opcion_inicial", "opcion_final", "orden_opciones", "correcta",
-                                                     "hora_dia", "dia_semana", "posicion_sesion", "dificultad")}))
+                                                     "hora_dia", "dia_semana", "dificultad")}, posicion_sesion=2))
     session.flush()
     rebuild(session, dom.concepto_id)
     assert dom.fsrs_state["difficulty"] == antes
